@@ -58,6 +58,15 @@ public class OrderController {
                 orderService.updateOrderStatus(id, request));
     }
 
+    @PutMapping("/{id}/confirm-payment")
+    public ResponseEntity<OrderResponse> confirmOrderPayment(
+            @PathVariable Long id,
+            @RequestParam(name = "status", defaultValue = "SUCCESS") String status) {
+
+        return ResponseEntity.ok(
+                orderService.confirmOrderPayment(id, status));
+    }
+
     @PutMapping("/{id}/cancel")
     public ResponseEntity<String> cancelOrder(
             @PathVariable Long id) {

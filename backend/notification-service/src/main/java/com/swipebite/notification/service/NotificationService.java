@@ -30,9 +30,11 @@ public class NotificationService {
         this.eventPublisher = eventPublisher;
     }
 
-    public NotificationResponse createNotification(NotificationRequest request) {
+    public NotificationResponse createNotification(
+            NotificationRequest request) {
 
-        UserNotification notification = notificationMapper.toEntity(request);
+        UserNotification notification =
+                notificationMapper.toEntity(request);
 
         UserNotification saved =
                 notificationRepository.save(notification);
@@ -42,16 +44,20 @@ public class NotificationService {
         return notificationMapper.toResponse(saved);
     }
 
-    public NotificationResponse getNotificationById(Long id) {
+    public NotificationResponse getNotificationById(
+            Long id, Long userId) {
 
-        UserNotification notification = notificationRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Notification not found"));
+        UserNotification notification =
+                notificationRepository.findByIdAndUserId(id, userId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Notification not found"));
 
         return notificationMapper.toResponse(notification);
     }
 
-    public List<NotificationResponse> getUserNotifications(Long userId) {
+    public List<NotificationResponse> getUserNotifications(
+            Long userId) {
 
         return notificationRepository.findByUserId(userId)
                 .stream()
@@ -59,19 +65,24 @@ public class NotificationService {
                 .collect(Collectors.toList());
     }
 
-    public List<NotificationResponse> getUnreadNotifications(Long userId) {
+    public List<NotificationResponse> getUnreadNotifications(
+            Long userId) {
 
-        return notificationRepository.findByUserIdAndIsRead(userId, false)
+        return notificationRepository
+                .findByUserIdAndIsRead(userId, false)
                 .stream()
                 .map(notificationMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
-    public NotificationResponse markAsRead(Long id) {
+    public NotificationResponse markAsRead(
+            Long id, Long userId) {
 
-        UserNotification notification = notificationRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Notification not found"));
+        UserNotification notification =
+                notificationRepository.findByIdAndUserId(id, userId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Notification not found"));
 
         notification.setRead(true);
 
@@ -81,11 +92,13 @@ public class NotificationService {
         return notificationMapper.toResponse(updated);
     }
 
-    public void deleteNotification(Long id) {
+    public void deleteNotification(Long id, Long userId) {
 
-        UserNotification notification = notificationRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Notification not found"));
+        UserNotification notification =
+                notificationRepository.findByIdAndUserId(id, userId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Notification not found"));
 
         notificationRepository.delete(notification);
     }

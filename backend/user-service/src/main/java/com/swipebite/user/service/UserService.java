@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.swipebite.user.entity.User;
+import com.swipebite.user.exception.DuplicateResourceException;
 import com.swipebite.user.repository.UserRepository;
 
 @Service
@@ -17,12 +18,15 @@ public class UserService {
 
     public User registerUser(User user) {
 
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email already registered");
+        // Validate email and mobile uniqueness **within the same role**
+        String role = user.getRole() != null ? user.getRole() : "CUSTOMER"; // default role for generic registration
+
+        if (userRepository.existsByEmailAndRole(user.getEmail(), role)) {
+            throw new com.swipebite.user.exception.DuplicateResourceException("Email already exists");
         }
 
-        if (userRepository.existsByMobileNumber(user.getMobileNumber())) {
-            throw new RuntimeException("Mobile number already registered");
+        if (userRepository.existsByMobileNumberAndRole(user.getMobileNumber(), role)) {
+            throw new com.swipebite.user.exception.DuplicateResourceException("Mobile number already exists");
         }
 
         return userRepository.save(user);
@@ -40,15 +44,16 @@ public class UserService {
     public User updateUser(Long id, User updatedUser) {
 
         User existingUser = getUserById(id);
+        String role = existingUser.getRole() != null ? existingUser.getRole() : "CUSTOMER";
 
         if (!existingUser.getEmail().equals(updatedUser.getEmail())
-                && userRepository.existsByEmail(updatedUser.getEmail())) {
-            throw new RuntimeException("Email already registered");
+                && userRepository.existsByEmailAndRole(updatedUser.getEmail(), role)) {
+            throw new DuplicateResourceException("Email already registered");
         }
 
         if (!existingUser.getMobileNumber().equals(updatedUser.getMobileNumber())
-                && userRepository.existsByMobileNumber(updatedUser.getMobileNumber())) {
-            throw new RuntimeException("Mobile number already registered");
+                && userRepository.existsByMobileNumberAndRole(updatedUser.getMobileNumber(), role)) {
+            throw new DuplicateResourceException("Mobile number already registered");
         }
 
         existingUser.setName(updatedUser.getName());

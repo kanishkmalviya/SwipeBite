@@ -20,6 +20,8 @@ public class Order {
 
     private Long restaurantId;
 
+    private Long restaurantOwnerId;
+
     private BigDecimal totalAmount;
 
     private String orderStatus;
@@ -27,6 +29,9 @@ public class Order {
     private String paymentStatus;
 
     private String deliveryAddress;
+
+    @Version
+    private Long version;
 
     private LocalDateTime createdAt;
 
@@ -124,5 +129,21 @@ public class Order {
 
     public void setItems(List<OrderItem> items) {
         this.items = items;
+    }
+
+    public Long getRestaurantOwnerId() {
+        return restaurantOwnerId;
+    }
+
+    public void setRestaurantOwnerId(Long restaurantOwnerId) {
+        this.restaurantOwnerId = restaurantOwnerId;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 }

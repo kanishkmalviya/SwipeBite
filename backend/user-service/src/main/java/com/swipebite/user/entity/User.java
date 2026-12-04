@@ -8,7 +8,13 @@ import java.util.List;
 import java.util.ArrayList;
 
 @Entity
-@Table(name = "users")
+@Table(
+    name = "users",
+    uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"email", "role"}),
+        @UniqueConstraint(columnNames = {"mobile_number", "role"})
+    }
+)
 public class User {
 
     @Id
@@ -17,13 +23,13 @@ public class User {
 
     private String name;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false)
     private String email;
 
     @Column(nullable = false)
     private String password;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false)
     private String mobileNumber;
 
     private String role;

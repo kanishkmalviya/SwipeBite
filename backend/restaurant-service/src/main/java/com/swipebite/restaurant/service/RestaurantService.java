@@ -31,6 +31,11 @@ public class RestaurantService {
 
     public Restaurant registerRestaurant(Restaurant restaurant) {
 
+        if (restaurant.getOwnerId() != null
+                && restaurantRepository.existsByOwnerId(restaurant.getOwnerId())) {
+            throw new DuplicateResourceException("Owner already has a registered restaurant");
+        }
+
         if (restaurantRepository.existsByEmail(restaurant.getEmail())) {
             throw new DuplicateResourceException("Restaurant email already exists");
         }

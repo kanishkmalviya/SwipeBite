@@ -28,8 +28,11 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
 
-        // Email se user find karna
-        User user = userRepository.findByEmail(request.getEmail())
+        // Email (and optional role) se user find karna
+        String role = request.getRole();
+        User user = (role != null && !role.isBlank()
+                ? userRepository.findByEmailAndRole(request.getEmail(), role.trim())
+                : userRepository.findByEmail(request.getEmail()))
                 .orElseThrow(() ->
                         new BadCredentialsException("Invalid email or password"));
 

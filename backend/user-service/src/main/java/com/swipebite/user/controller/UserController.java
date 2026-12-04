@@ -40,6 +40,9 @@ public class UserController {
 
         User user = userMapper.toEntity(request);
 
+        // Default role for generic registration is CUSTOMER
+        user.setRole("CUSTOMER");
+
         user.setPassword(
         		passwordEncoder.encode(request.getPassword()));
 

@@ -17,6 +17,10 @@ public class Delivery {
 
     private Long customerId;
 
+    private Long restaurantId;
+
+    private Long restaurantOwnerId;
+
     private Long deliveryPartnerId;
 
     private String deliveryStatus;
@@ -126,5 +130,21 @@ public class Delivery {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Long getRestaurantId() {
+        return restaurantId;
+    }
+
+    public void setRestaurantId(Long restaurantId) {
+        this.restaurantId = restaurantId;
+    }
+
+    public Long getRestaurantOwnerId() {
+        return restaurantOwnerId;
+    }
+
+    public void setRestaurantOwnerId(Long restaurantOwnerId) {
+        this.restaurantOwnerId = restaurantOwnerId;
     }
 }

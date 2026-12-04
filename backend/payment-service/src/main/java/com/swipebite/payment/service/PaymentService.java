@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.swipebite.payment.event.PaymentEventPublisher;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import com.swipebite.payment.dto.PaymentRequest;
 import com.swipebite.payment.dto.PaymentResponse;
@@ -99,11 +100,26 @@ public PaymentService(PaymentRepository paymentRepository,
 
         Payment updatedPayment = paymentRepository.save(payment);
 
-
         paymentEventPublisher.publishPaymentEvent(updatedPayment);
+        syncOrderPaymentDirect(updatedPayment.getOrderId(), updatedPayment.getPaymentStatus());
 
         return paymentMapper.toResponse(updatedPayment);
-        
-        
-           }
+    }
+
+    private void syncOrderPaymentDirect(Long orderId, String status) {
+        if (orderId == null || status == null) {
+            return;
+        }
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            restTemplate.put(
+                    "http://localhost:8085/api/orders/{id}/confirm-payment?status={status}",
+                    null,
+                    orderId,
+                    status
+            );
+        } catch (Exception e) {
+            System.err.println("Direct order-service payment sync skipped for order " + orderId + ": " + e.getMessage());
+        }
+    }
 }

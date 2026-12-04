@@ -10,4 +10,6 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, Long> {
 
     boolean existsByPhoneNumber(String phoneNumber);
 
+    boolean existsByOwnerId(Long ownerId);
+
 }
