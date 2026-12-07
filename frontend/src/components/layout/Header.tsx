@@ -6,11 +6,9 @@ import {
   Heart,
   LogOut,
   Menu,
-  Moon,
   Package,
   ShoppingBag,
   Store,
-  Sun,
   Truck,
   User,
 } from 'lucide-react';
@@ -43,21 +41,6 @@ export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [unreadCount, setUnreadCount] = useState<number>(0);
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem('swipebite_theme');
-    return saved === 'dark';
-  });
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('swipebite_theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('swipebite_theme', 'light');
-    }
-  }, [darkMode]);
 
   const loadUnread = useCallback(async () => {
     if (!isAuthenticated || !session) {
@@ -184,6 +167,11 @@ export function Header() {
                 My Orders
               </NavLink>
             </>
+          ) : session?.role === 'ADMIN' ? (
+            <NavLink to="/admin/dashboard" className={navLinkClass}>
+              <Store className="h-4 w-4" />
+              Admin Console
+            </NavLink>
           ) : session?.role === 'RESTAURANT' ? (
             <NavLink to="/restaurant/dashboard" className={navLinkClass}>
               <Store className="h-4 w-4" />
@@ -199,15 +187,6 @@ export function Header() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDarkMode((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100"
-            aria-label="Toggle dark mode"
-            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {darkMode ? <Sun className="h-5 w-5 text-amber-500" /> : <Moon className="h-5 w-5" />}
-          </button>
           {!isAuthenticated ? (
             <>
               <Link to="/login">

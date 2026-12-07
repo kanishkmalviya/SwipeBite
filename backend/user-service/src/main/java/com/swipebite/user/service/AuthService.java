@@ -43,6 +43,12 @@ public class AuthService {
             throw new BadCredentialsException("Invalid email or password");
         }
 
+        if ("BLOCKED".equalsIgnoreCase(user.getStatus())
+                || "INACTIVE".equalsIgnoreCase(user.getStatus())) {
+            throw new BadCredentialsException(
+                    "Account is " + user.getStatus().toLowerCase() + ". Please contact support.");
+        }
+
         // JWT token generate karna
         String token = jwtService.generateToken(
                 user.getId(),

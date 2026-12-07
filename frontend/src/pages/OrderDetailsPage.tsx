@@ -99,8 +99,17 @@ export function OrderDetailsPage() {
     );
   }
 
+  const isPlacedOrder = [
+    'PREPARING',
+    'PREPARED',
+    'READY',
+    'PICKED_UP',
+    'OUT_FOR_DELIVERY',
+    'DELIVERED',
+  ].includes((order.orderStatus ?? '').toUpperCase());
+
   const canCancel =
-    order.orderStatus !== 'DELIVERED' && order.orderStatus !== 'CANCELLED';
+    !isPlacedOrder && order.orderStatus !== 'CANCELLED';
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">

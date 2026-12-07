@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Flame, LogIn } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import { getHomePathForRole } from '../components/common/ProtectedRoute';
@@ -15,11 +15,8 @@ export function LoginPage() {
   const { login } = useAuth();
   const { showToast } = useApp();
   const navigate = useNavigate();
-  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const from = (location.state as { from?: string } | null)?.from;
 
   const {
     register,
@@ -35,8 +32,7 @@ export function LoginPage() {
     try {
       const session = await login(values);
       showToast('Welcome back to SwipeBite!', 'success');
-      const destination = from || getHomePathForRole(session.role);
-      navigate(destination, { replace: true });
+      navigate(getHomePathForRole(session.role), { replace: true });
     } catch (err) {
       setSubmitError(handleApiError(err).message);
     }

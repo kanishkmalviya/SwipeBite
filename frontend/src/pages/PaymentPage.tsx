@@ -106,7 +106,7 @@ export function PaymentPage() {
 
       if (updated.paymentStatus === 'SUCCESS') {
         showToast('Payment Successful!', 'success', 'Transaction Confirmed.');
-        navigate(`/orders/${order.id}/success`, { replace: true });
+        navigate(`/orders/${orderId}/success`, { replace: true });
       } else {
         showToast('Transaction Failed', 'error');
       }

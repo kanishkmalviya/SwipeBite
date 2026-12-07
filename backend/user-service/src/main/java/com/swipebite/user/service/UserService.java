@@ -7,6 +7,7 @@ import com.swipebite.user.entity.User;
 import com.swipebite.user.exception.DuplicateResourceException;
 import com.swipebite.user.repository.UserRepository;
 
+
 @Service
 public class UserService {
 

@@ -78,6 +78,7 @@ public class SecurityConfig {
                         "/api/users/register/restaurant",
                         "/api/users/register/delivery-partner"
                     ).permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated() )
 
             .exceptionHandling(exception -> exception

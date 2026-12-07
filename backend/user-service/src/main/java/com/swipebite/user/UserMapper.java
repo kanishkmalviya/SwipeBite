@@ -38,6 +38,7 @@ public class UserMapper {
         response.setEmail(user.getEmail());
         response.setMobileNumber(user.getMobileNumber());
         response.setRole(user.getRole());
+        response.setStatus(user.getStatus() != null ? user.getStatus() : "ACTIVE");
         response.setCreatedAt(user.getCreatedAt());
         response.setUpdatedAt(user.getUpdatedAt());
 

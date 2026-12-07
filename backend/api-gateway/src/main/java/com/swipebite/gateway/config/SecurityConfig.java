@@ -40,7 +40,7 @@ public class SecurityConfig {
                 List.of("http://localhost:5173"));
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT",
+                List.of("GET", "POST", "PUT", "PATCH",
                         "DELETE", "OPTIONS"));
 
         configuration.setAllowedHeaders(
@@ -93,7 +93,11 @@ public class SecurityConfig {
                     "/api/events/**"
                 ).permitAll()
 
-                // User Profile APIs (Customer, Restaurant, Delivery Partner)
+                // Admin-only APIs
+                .requestMatchers("/api/admin/**")
+                .hasRole("ADMIN")
+
+                // User Profile APIs (Customer, Restaurant, Delivery Partner, Admin)
                 .requestMatchers("/api/users/**")
                 .hasAnyRole("CUSTOMER", "RESTAURANT", "DELIVERY_PARTNER")
 

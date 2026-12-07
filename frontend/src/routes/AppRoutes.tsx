@@ -2,6 +2,15 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Loader } from '../components/common/Loader';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
+import { AdminAnalyticsPage } from '../pages/admin/AdminAnalyticsPage';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { AdminDeliveriesPage } from '../pages/admin/AdminDeliveriesPage';
+import { AdminFoodsPage } from '../pages/admin/AdminFoodsPage';
+import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
+import { AdminPaymentsPage } from '../pages/admin/AdminPaymentsPage';
+import { AdminProfilePage } from '../pages/admin/AdminProfilePage';
+import { AdminRestaurantsPage } from '../pages/admin/AdminRestaurantsPage';
+import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 
 const HomePage = lazy(() =>
   import('../pages/HomePage').then((m) => ({ default: m.HomePage }))
@@ -160,6 +169,78 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['RESTAURANT']}>
               <RestaurantDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminUsersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/restaurants"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminRestaurantsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/foods"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminFoodsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/orders"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminOrdersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/payments"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminPaymentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/deliveries"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDeliveriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/analytics"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/profile"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminProfilePage />
             </ProtectedRoute>
           }
         />

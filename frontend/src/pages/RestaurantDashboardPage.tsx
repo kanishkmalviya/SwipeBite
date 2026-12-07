@@ -30,7 +30,6 @@ import type { DeliveryResponse } from '../types/delivery.types';
 import type { FoodItemResponse } from '../types/food.types';
 import type { OrderResponse } from '../types/order.types';
 import type { RestaurantResponse } from '../types/restaurant.types';
-import { ORDER_STATUS_OPTIONS } from '../utils/constants';
 import { formatCurrency, formatDateTime } from '../utils/formatters';
 import {
   foodItemSchema,
@@ -199,7 +198,7 @@ export function RestaurantDashboardPage() {
     if (selectedRestaurantId === null) return;
     const timer = window.setInterval(() => {
       void loadRestaurantDetails(selectedRestaurantId);
-    }, 15000);
+    }, 45000);
     return () => window.clearInterval(timer);
   }, [selectedRestaurantId, loadRestaurantDetails]);
 
@@ -231,7 +230,11 @@ export function RestaurantDashboardPage() {
 
   const handleAddFood = async (values: FoodItemFormValues) => {
     try {
-      const created = await foodService.addFoodItem(values);
+      const targetRestaurantId = selectedRestaurantId ?? values.restaurantId;
+      const created = await foodService.addFoodItem({
+        ...values,
+        restaurantId: targetRestaurantId,
+      });
       setMenuItems((prev) => [...prev, created]);
       setIsAddFoodOpen(false);
       foodForm.reset({

@@ -1,4 +1,4 @@
-export type UserRole = 'CUSTOMER' | 'RESTAURANT' | 'DELIVERY_PARTNER';
+export type UserRole = 'CUSTOMER' | 'RESTAURANT' | 'DELIVERY_PARTNER' | 'ADMIN';
 
 export interface LoginRequest {
   email: string;

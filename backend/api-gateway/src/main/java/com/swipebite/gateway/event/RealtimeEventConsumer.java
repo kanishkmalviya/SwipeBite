@@ -44,6 +44,7 @@ public class RealtimeEventConsumer {
         }
         Long customerId = toLong(payload.get("customerId"));
         sseController.sendToUser(customerId, "payment-updated", payload);
+        sseController.broadcastByRole("ADMIN", "payment-updated", payload);
     }
 
     @KafkaListener(topics = "order-created", groupId = "api-gateway-group")
@@ -60,8 +61,9 @@ public class RealtimeEventConsumer {
         if (restaurantOwnerId != null && !restaurantOwnerId.equals(customerId)) {
             sseController.sendToUser(restaurantOwnerId, "order-created", payload);
         }
-        // Broadcast to connected RESTAURANT dashboards so new orders show up immediately
+        // Broadcast to connected RESTAURANT and ADMIN dashboards so new orders show up immediately
         sseController.broadcastByRole("RESTAURANT", "order-created", payload);
+        sseController.broadcastByRole("ADMIN", "order-created", payload);
 
         if (restaurantOwnerId == null) {
             sseController.broadcastByRole("RESTAURANT", "notification", Map.of(
@@ -91,6 +93,7 @@ public class RealtimeEventConsumer {
             sseController.sendToUser(restaurantOwnerId, "order-status-updated", payload);
         }
         sseController.broadcastByRole("RESTAURANT", "order-status-updated", payload);
+        sseController.broadcastByRole("ADMIN", "order-status-updated", payload);
 
         if ("READY".equals(newStatus)) {
             sseController.broadcastByRole("DELIVERY_PARTNER", "order-ready", payload);
@@ -121,6 +124,7 @@ public class RealtimeEventConsumer {
             sseController.sendToUser(restaurantOwnerId, "delivery-updated", payload);
         }
         sseController.broadcastByRole("RESTAURANT", "delivery-updated", payload);
+        sseController.broadcastByRole("ADMIN", "delivery-updated", payload);
 
         if (deliveryPartnerId != null && !deliveryPartnerId.equals(customerId)
                 && !deliveryPartnerId.equals(restaurantOwnerId)) {

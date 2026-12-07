@@ -10,6 +10,7 @@ interface ProtectedRouteProps {
 }
 
 export function getHomePathForRole(role: UserRole): string {
+  if (role === 'ADMIN') return '/admin/dashboard';
   if (role === 'RESTAURANT') return '/restaurant/dashboard';
   if (role === 'DELIVERY_PARTNER') return '/delivery/dashboard';
   return '/discover';

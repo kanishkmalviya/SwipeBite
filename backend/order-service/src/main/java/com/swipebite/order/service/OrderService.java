@@ -35,9 +35,9 @@ public class OrderService {
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private static final Map<String, Set<String>> VALID_TRANSITIONS = Map.of(
-            "PLACED", Set.of("CONFIRMED", "PREPARING", "PREPARED", "READY", "CANCELLED"),
-            "CONFIRMED", Set.of("PREPARING", "PREPARED", "READY", "CANCELLED"),
-            "PREPARING", Set.of("PREPARED", "READY", "CANCELLED"),
+            "PLACED", Set.of("CONFIRMED", "PREPARING", "PREPARED", "READY", "PICKED_UP", "CANCELLED"),
+            "CONFIRMED", Set.of("PREPARING", "PREPARED", "READY", "PICKED_UP", "CANCELLED"),
+            "PREPARING", Set.of("PREPARED", "READY", "PICKED_UP", "CANCELLED"),
             "PREPARED", Set.of("READY", "PICKED_UP", "OUT_FOR_DELIVERY", "CANCELLED"),
             "READY", Set.of("PICKED_UP", "OUT_FOR_DELIVERY", "CANCELLED"),
             "PICKED_UP", Set.of("OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"),

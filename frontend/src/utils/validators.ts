@@ -6,13 +6,24 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, 'Full name must be at least 2 characters'),
+  name: z
+    .string()
+    .trim()
+    .min(3, 'Full name must be at least 3 characters')
+    .refine((val) => /\S+\s+\S{3,}/.test(val), {
+      message: 'Full name must have a space followed by at least 3 characters',
+    }),
   email: z.string().trim().email('Please enter a valid email address'),
   mobileNumber: z
     .string()
     .trim()
-    .regex(/^[0-9+\-\s]{8,15}$/, 'Enter a valid mobile number (8-15 digits)'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+    .regex(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits'),
+  password: z
+    .string()
+    .min(6, 'Password must be at least 6 characters')
+    .regex(/^[A-Z]/, 'Password must start with a capital letter')
+    .regex(/[0-9]/, 'Password must contain at least one number')
+    .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
 });
 
 export const profileUpdateSchema = z.object({

@@ -34,6 +34,8 @@ public class User {
 
     private String role;
 
+    private String status = "ACTIVE";
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
@@ -42,6 +44,9 @@ public class User {
     public void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
+        if (status == null || status.isBlank()) {
+            status = "ACTIVE";
+        }
     }
 
     @PreUpdate
@@ -109,5 +114,13 @@ public class User {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }
