@@ -6,3 +6,4 @@ dist/
 *.log
 .classpath
 .project
+!.env.example
