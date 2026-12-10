@@ -37,19 +37,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        System.out.println("\n========== GATEWAY JWT FILTER ==========");
-        System.out.println("REQUEST URI: " + request.getRequestURI());
-
         String authHeader = request.getHeader("Authorization");
-
-        System.out.println("AUTH HEADER: "
-                + (authHeader == null ? "NOT PRESENT" : "PRESENT"));
 
         // No token: continue to Spring Security authorization rules
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-
-            System.out.println("NO BEARER TOKEN - CONTINUING REQUEST");
-
             filterChain.doFilter(request, response);
             return;
         }
@@ -64,14 +55,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String role = claims.get("role", String.class);
             Long userId = claims.get("userId", Long.class);
 
-            System.out.println("JWT EMAIL: " + email);
-            System.out.println("JWT ROLE: " + role);
-            System.out.println("JWT USER ID: " + userId);
-
             if (email == null || role == null || userId == null) {
-
-                System.out.println("INVALID JWT CLAIMS");
-
                 response.sendError(
                         HttpServletResponse.SC_UNAUTHORIZED,
                         "Invalid JWT token");
@@ -97,10 +81,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception e) {
-
-            System.out.println(
-                    "JWT VALIDATION ERROR: " + e.getMessage());
-
             response.sendError(
                     HttpServletResponse.SC_UNAUTHORIZED,
                     "Invalid or expired JWT token");

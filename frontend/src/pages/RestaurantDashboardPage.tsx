@@ -18,6 +18,7 @@ import { Input } from '../components/common/Input';
 import { Loader } from '../components/common/Loader';
 import { Modal } from '../components/common/Modal';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { RestaurantAnalyticsSection } from '../components/restaurant/RestaurantAnalyticsSection';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { useRealtime } from '../hooks/useRealtime';
@@ -740,6 +741,13 @@ export function RestaurantDashboardPage() {
               </div>
             )}
           </section>
+
+          <RestaurantAnalyticsSection
+            orders={orders}
+            restaurantName={
+              myRestaurants.find((r) => r.id === selectedRestaurantId)?.restaurantName
+            }
+          />
         </>
       )}
 

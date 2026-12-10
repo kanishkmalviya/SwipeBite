@@ -1,0 +1,130 @@
+
+x-common-env: &common-env
+  SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+  SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://swipebite-eureka:8761/eureka/
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: swipebite-kafka-docker:9092
+
+services:
+
+  eureka-server:
+    image: swipebite-eureka
+    container_name: swipebite-eureka
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8761'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swipebite-network
+
+  user-service:
+    image: swipebite-user
+    container_name: swipebite-user
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_user
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - swipebite-network
+
+  restaurant-service:
+    image: swipebite-restaurant
+    container_name: swipebite-restaurant
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_restaurant
+    networks:
+      - swipebite-network
+
+  food-catalog-service:
+    image: swipebite-food
+    container_name: swipebite-food
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_food
+    networks:
+      - swipebite-network
+
+  swipe-service:
+    image: swipebite-swipe
+    container_name: swipebite-swipe
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_swipe
+    networks:
+      - swipebite-network
+
+  order-service:
+    image: swipebite-order
+    container_name: swipebite-order
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_order
+      FOOD-CATALOG-SERVICE_URL: http://swipebite-food:8083
+      RESTAURANT_SERVICE_URL: http://swipebite-restaurant:8082
+    networks:
+      - swipebite-network
+
+  payment-service:
+    image: swipebite-payment
+    container_name: swipebite-payment
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_payment
+    networks:
+      - swipebite-network
+
+  delivery-service:
+    image: swipebite-delivery
+    container_name: swipebite-delivery
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_delivery
+    networks:
+      - swipebite-network
+  notification-service:
+    image: swipebite-notification
+    container_name: swipebite-notification
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/swipebite_notification
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - swipebite-network
+
+  api-gateway:
+    image: swipebite-gateway
+    container_name: swipebite-gateway
+    restart: unless-stopped
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://swipebite-eureka:8761/eureka/
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: swipebite-kafka-docker:9092
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "8080:8080"
+    networks:
+      - swipebite-network
+
+  frontend:
+    image: swipebite-frontend
+    container_name: swipebite-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - swipebite-network
+
+networks:
+  swipebite-network:
+    external: true

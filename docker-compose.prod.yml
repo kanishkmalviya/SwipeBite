@@ -1,0 +1,254 @@
+x-common-env: &common-env
+  SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+  SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://swipebite-eureka:8761/eureka/
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: swipebite-kafka-docker:9092
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: swipebite-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u\"$${DB_USERNAME}\" -p\"$${DB_PASSWORD}\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - swipebite-network
+
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: swipebite-kafka-docker
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://swipebite-kafka-docker:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@swipebite-kafka-docker:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks:
+      - swipebite-network
+
+  eureka-server:
+    build: ./backend/eureka-server
+    image: swipebite-eureka
+    container_name: swipebite-eureka
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8761'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swipebite-network
+
+  user-service:
+    build: ./backend/user-service
+    image: swipebite-user
+    container_name: swipebite-user
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_user?createDatabaseIfNotExist=true
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - swipebite-network
+
+  restaurant-service:
+    build: ./backend/restaurant-service
+    image: swipebite-restaurant
+    container_name: swipebite-restaurant
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_restaurant?createDatabaseIfNotExist=true
+    networks:
+      - swipebite-network
+
+  food-catalog-service:
+    build: ./backend/food-catalog-service
+    image: swipebite-food
+    container_name: swipebite-food
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_food?createDatabaseIfNotExist=true
+    networks:
+      - swipebite-network
+
+  swipe-service:
+    build: ./backend/swipe-service
+    image: swipebite-swipe
+    container_name: swipebite-swipe
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_swipe?createDatabaseIfNotExist=true
+    networks:
+      - swipebite-network
+
+  order-service:
+    build: ./backend/order-service
+    image: swipebite-order
+    container_name: swipebite-order
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_order?createDatabaseIfNotExist=true
+      FOOD_CATALOG_SERVICE_URL: http://swipebite-food:8083
+      RESTAURANT_SERVICE_URL: http://swipebite-restaurant:8082
+    networks:
+      - swipebite-network
+
+  payment-service:
+    build: ./backend/payment-service
+    image: swipebite-payment
+    container_name: swipebite-payment
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_payment?createDatabaseIfNotExist=true
+    networks:
+      - swipebite-network
+
+  delivery-service:
+    build: ./backend/delivery-service
+    image: swipebite-delivery
+    container_name: swipebite-delivery
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_delivery?createDatabaseIfNotExist=true
+    networks:
+      - swipebite-network
+
+  notification-service:
+    build: ./backend/notification-service
+    image: swipebite-notification
+    container_name: swipebite-notification
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/swipebite_notification?createDatabaseIfNotExist=true
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - swipebite-network
+
+  api-gateway:
+    build: ./backend/api-gateway
+    image: swipebite-gateway
+    container_name: swipebite-gateway
+    restart: unless-stopped
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://swipebite-eureka:8761/eureka/
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: swipebite-kafka-docker:9092
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - swipebite-network
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+    image: swipebite-frontend
+    container_name: swipebite-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    networks:
+      - swipebite-network
+
+volumes:
+  mysql_data:
+  kafka_data:
+
+networks:
+  swipebite-network:
+    driver: bridge

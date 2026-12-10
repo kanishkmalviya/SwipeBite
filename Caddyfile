@@ -1,0 +1,7 @@
+{$FRONTEND_DOMAIN} {
+    reverse_proxy localhost:3000
+}
+
+{$API_DOMAIN} {
+    reverse_proxy localhost:8080
+}

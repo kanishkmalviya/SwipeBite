@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="backend/api-gateway/src/main/java"/>
+	<classpathentry kind="src" path="backend/api-gateway/src/test/java"/>
+	<classpathentry kind="src" path="backend/delivery-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/delivery-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/eureka-server/src/main/java"/>
+	<classpathentry kind="src" path="backend/eureka-server/src/test/java"/>
+	<classpathentry kind="src" path="backend/food-catalog-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/food-catalog-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/notification-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/notification-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/order-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/order-service/src/main/resources/snippet"/>
+	<classpathentry kind="src" path="backend/order-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/order-service/target/classes/snippet"/>
+	<classpathentry kind="src" path="backend/payment-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/payment-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/restaurant-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/restaurant-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/swipe-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/swipe-service/src/test/java"/>
+	<classpathentry kind="src" path="backend/user-service/src/main/java"/>
+	<classpathentry kind="src" path="backend/user-service/src/test/java"/>
+	<classpathentry kind="lib" path="backend/api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar"/>
+	<classpathentry kind="lib" path="backend/notification-service/target/notification-service-0.0.1-SNAPSHOT.jar"/>
+	<classpathentry kind="output" path="backend/api-gateway/target/classes"/>
+</classpath>
