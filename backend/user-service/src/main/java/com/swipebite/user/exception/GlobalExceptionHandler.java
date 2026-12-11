@@ -23,8 +23,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> handleGeneric(RuntimeException ex) {
-
-        log.error("Unexpected error in user-service:", ex);
+        ex.printStackTrace();
+        log.error("LOGIN ERROR: " + ex.getClass().getName() + " - " + ex.getMessage(), ex);
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("An unexpected error occurred.");
