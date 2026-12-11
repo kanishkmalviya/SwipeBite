@@ -1,9 +1,9 @@
-export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL !== undefined
-    ? import.meta.env.VITE_API_BASE_URL
-    : 'http://localhost:8080';
 
-export const REQUEST_TIMEOUT_MS = 30000;
+export const API_BASE_URL: string =
+  import.meta.env.VITE_API_BASE_URL ||
+  'https://swipebite-api-gateway.onrender.com';
+
+export const REQUEST_TIMEOUT_MS = 60000;
 
 export const STORAGE_KEYS = {
   AUTH_SESSION: 'swipebite_auth_session',
