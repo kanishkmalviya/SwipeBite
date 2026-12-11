@@ -27,6 +27,22 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
+      - key: USER_SERVICE_URL
+        value: https://swipebite-user-service.onrender.com
+      - key: RESTAURANT_SERVICE_URL
+        value: https://swipebite-restaurant-service.onrender.com
+      - key: FOOD_CATALOG_SERVICE_URL
+        value: https://swipebite-food-catalog-service.onrender.com
+      - key: SWIPE_SERVICE_URL
+        value: https://swipebite-swipe-service.onrender.com
+      - key: ORDER_SERVICE_URL
+        value: https://swipebite-order-service.onrender.com
+      - key: PAYMENT_SERVICE_URL
+        value: https://swipebite-payment-service.onrender.com
+      - key: DELIVERY_SERVICE_URL
+        value: https://swipebite-delivery-service.onrender.com
+      - key: NOTIFICATION_SERVICE_URL
+        value: https://swipebite-notification-service.onrender.com
 
   - type: web
     name: swipebite-user-service
