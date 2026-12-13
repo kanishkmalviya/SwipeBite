@@ -64,7 +64,9 @@ export function AdminDashboardPage() {
   const stats = useMemo(() => {
     const customers = users.filter((u) => u.role === 'CUSTOMER').length;
     const partners = users.filter((u) => u.role === 'DELIVERY_PARTNER').length;
-    const completedOrders = orders.filter((o) => o.orderStatus === 'DELIVERED').length;
+    const completedOrders = orders.filter((o) =>
+      ['DELIVERED', 'COMPLETED'].includes((o.orderStatus ?? '').toUpperCase())
+    ).length;
     const cancelledOrders = orders.filter((o) => o.orderStatus === 'CANCELLED').length;
     const successfulPayments = payments.filter((p) => p.paymentStatus === 'SUCCESS');
     const totalRevenue = successfulPayments.reduce((sum, p) => sum + (p.amount ?? 0), 0);

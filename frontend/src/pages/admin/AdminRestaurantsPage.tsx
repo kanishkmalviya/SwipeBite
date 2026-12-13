@@ -129,31 +129,22 @@ export function AdminRestaurantsPage() {
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                  {r.status !== 'APPROVED' && r.status !== 'ACTIVE' && (
+                  {r.status !== 'ACTIVE' && r.status !== 'APPROVED' && (
                     <Button
                       size="sm"
                       variant="success"
-                      onClick={() => void handleStatusChange(r.id, 'APPROVED')}
+                      onClick={() => void handleStatusChange(r.id, 'ACTIVE')}
                     >
-                      Approve
+                      Activate
                     </Button>
                   )}
-                  {r.status !== 'SUSPENDED' && (
+                  {(r.status === 'ACTIVE' || r.status === 'APPROVED') && (
                     <Button
                       size="sm"
                       variant="danger"
-                      onClick={() => void handleStatusChange(r.id, 'SUSPENDED')}
+                      onClick={() => void handleStatusChange(r.id, 'INACTIVE')}
                     >
-                      Suspend
-                    </Button>
-                  )}
-                  {r.status !== 'REJECTED' && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => void handleStatusChange(r.id, 'REJECTED')}
-                    >
-                      Reject
+                      Deactivate
                     </Button>
                   )}
                 </div>
