@@ -250,6 +250,30 @@ export function RestaurantDashboardPage() {
       });
       showToast(`${created.foodName} added to menu`, 'success');
     } catch (err) {
+      const targetRestaurantId = selectedRestaurantId ?? values.restaurantId;
+      if (targetRestaurantId) {
+        try {
+          const latestMenu = await foodService.getFoodByRestaurantId(targetRestaurantId);
+          if (latestMenu.some((item: FoodItemResponse) => item.foodName.toLowerCase() === values.foodName.trim().toLowerCase())) {
+            setMenuItems(latestMenu);
+            setIsAddFoodOpen(false);
+            foodForm.reset({
+              restaurantId: selectedRestaurantId ?? 0,
+              foodName: '',
+              description: '',
+              price: 199,
+              category: 'Main Course',
+              imageUrl: '',
+              vegetarian: true,
+              available: true,
+            });
+            showToast(`${values.foodName} added to menu`, 'success');
+            return;
+          }
+        } catch {
+          // ignore fallback refresh error
+        }
+      }
       showToast('Could not add dish', 'error', handleApiError(err).message);
     }
   };

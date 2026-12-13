@@ -47,7 +47,10 @@ export function RestaurantAnalyticsSection({
     const paidOrders = filteredOrders.filter(
       (o) =>
         o.orderStatus !== 'CANCELLED' &&
-        (o.paymentStatus === 'SUCCESS' || o.paymentStatus === 'COMPLETED')
+        (o.paymentStatus === 'SUCCESS' ||
+          o.paymentStatus === 'COMPLETED' ||
+          o.paymentStatus === 'PAID' ||
+          o.orderStatus === 'DELIVERED')
     );
     const totalRevenue = paidOrders.reduce((s, o) => s + (o.totalAmount ?? 0), 0);
     const uniqueCustomers = new Set(filteredOrders.map((o) => o.customerId)).size;
@@ -80,7 +83,7 @@ export function RestaurantAnalyticsSection({
     return {
       totalRevenue,
       totalOrders: filteredOrders.length,
-      completedOrders: countBy(['DELIVERED']),
+      completedOrders: countBy(['DELIVERED', 'COMPLETED']),
       cancelledOrders: countBy(['CANCELLED']),
       totalCustomers: uniqueCustomers,
       pendingOrders: countBy(['PENDING', 'PLACED']),
