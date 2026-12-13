@@ -53,6 +53,16 @@ public class UserController {
                 HttpStatus.CREATED);
     }
     
+    // List Delivery Partners (for Restaurant Dispatch)
+    @GetMapping("/delivery-partners")
+    public ResponseEntity<List<UserResponse>> getDeliveryPartners() {
+        List<UserResponse> partners = userService.getAllUsers().stream()
+                .filter(u -> "DELIVERY_PARTNER".equalsIgnoreCase(u.getRole()))
+                .map(userMapper::toResponse)
+                .toList();
+        return ResponseEntity.ok(partners);
+    }
+
  // Restaurant Owner Registration
     @PostMapping("/register/restaurant")
     public ResponseEntity<UserResponse> registerRestaurantOwner(

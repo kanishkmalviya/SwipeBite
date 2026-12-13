@@ -62,6 +62,7 @@ export function RestaurantDashboardPage() {
     Record<number, DeliveryResponse>
   >({});
   const [partnerIdInputs, setPartnerIdInputs] = useState<Record<number, string>>({});
+  const [deliveryPartners, setDeliveryPartners] = useState<Array<{ id: number; name: string; email: string }>>([]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +124,17 @@ export function RestaurantDashboardPage() {
     try {
       const list = await restaurantService.getAllRestaurants();
       setRestaurants(list);
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'}/api/users/delivery-partners`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('token') ?? ''}` },
+        });
+        if (res.ok) {
+          const partners = await res.json();
+          if (Array.isArray(partners)) setDeliveryPartners(partners);
+        }
+      } catch {
+        // fallback to manual input if endpoint unavailable
+      }
       const owned = list.filter((r) => r.ownerId === session?.userId);
       const initial = owned[0] ?? null;
       if (initial) {
@@ -717,18 +729,38 @@ export function RestaurantDashboardPage() {
 
                               {!isHandedOver && delivery && !isAssigned && (
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <input
-                                    type="number"
-                                    placeholder="Partner ID"
-                                    value={partnerIdInputs[order.id] ?? ''}
-                                    onChange={(e) =>
-                                      setPartnerIdInputs((prev) => ({
-                                        ...prev,
-                                        [order.id]: e.target.value,
-                                      }))
-                                    }
-                                    className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
-                                  />
+                                  {deliveryPartners.length > 0 ? (
+                                    <select
+                                      value={partnerIdInputs[order.id] ?? ''}
+                                      onChange={(e) =>
+                                        setPartnerIdInputs((prev) => ({
+                                          ...prev,
+                                          [order.id]: e.target.value,
+                                        }))
+                                      }
+                                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+                                    >
+                                      <option value="">Select Delivery Partner</option>
+                                      {deliveryPartners.map((p) => (
+                                        <option key={p.id} value={String(p.id)}>
+                                          {p.name} (#{p.id})
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <input
+                                      type="number"
+                                      placeholder="Partner ID"
+                                      value={partnerIdInputs[order.id] ?? ''}
+                                      onChange={(e) =>
+                                        setPartnerIdInputs((prev) => ({
+                                          ...prev,
+                                          [order.id]: e.target.value,
+                                        }))
+                                      }
+                                      className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
+                                    />
+                                  )}
                                   <Button
                                     variant="primary"
                                     size="sm"
