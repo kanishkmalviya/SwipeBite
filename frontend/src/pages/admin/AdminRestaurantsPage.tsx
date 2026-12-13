@@ -40,9 +40,12 @@ export function AdminRestaurantsPage() {
     void loadRestaurants();
   }, [loadRestaurants]);
 
-  const handleStatusChange = async (id: number, status: string) => {
+  const handleStatusChange = async (id: number, status: 'ACTIVE' | 'INACTIVE', ownerId?: number) => {
     try {
       const updated = await adminService.updateRestaurantStatus(id, status);
+      if (ownerId) {
+        await adminService.updateUserStatus(ownerId, status);
+      }
       setRestaurants((prev) => prev.map((r) => (r.id === id ? updated : r)));
       showToast(`Restaurant #${id} marked ${status}`, 'success');
     } catch (err) {
@@ -129,20 +132,19 @@ export function AdminRestaurantsPage() {
                 </p>
 
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-                  {r.status !== 'ACTIVE' && r.status !== 'APPROVED' && (
+                  {r.status === 'INACTIVE' ? (
                     <Button
                       size="sm"
                       variant="success"
-                      onClick={() => void handleStatusChange(r.id, 'ACTIVE')}
+                      onClick={() => void handleStatusChange(r.id, 'ACTIVE', r.ownerId)}
                     >
                       Activate
                     </Button>
-                  )}
-                  {(r.status === 'ACTIVE' || r.status === 'APPROVED') && (
+                  ) : (
                     <Button
                       size="sm"
                       variant="danger"
-                      onClick={() => void handleStatusChange(r.id, 'INACTIVE')}
+                      onClick={() => void handleStatusChange(r.id, 'INACTIVE', r.ownerId)}
                     >
                       Deactivate
                     </Button>
