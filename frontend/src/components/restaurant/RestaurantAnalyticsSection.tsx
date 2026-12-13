@@ -281,7 +281,14 @@ export function RestaurantAnalyticsSection({
                       <StatusBadge status={o.orderStatus} />
                     </td>
                     <td className="px-3 py-2.5">
-                      <StatusBadge status={o.paymentStatus} />
+                      <StatusBadge
+                        status={
+                          (o.orderStatus === 'DELIVERED' || o.orderStatus === 'COMPLETED') &&
+                          (!o.paymentStatus || o.paymentStatus === 'PENDING')
+                            ? 'COMPLETED'
+                            : o.paymentStatus
+                        }
+                      />
                     </td>
                     <td className="px-3 py-2.5 font-bold text-slate-900 tabular-nums">
                       {formatCurrency(o.totalAmount)}

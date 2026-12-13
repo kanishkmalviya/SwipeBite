@@ -193,6 +193,8 @@ export function RestaurantDashboardPage() {
   useRealtime('order-created', refreshSelectedRestaurant);
   useRealtime('order-status-updated', refreshSelectedRestaurant);
   useRealtime('delivery-updated', refreshSelectedRestaurant);
+  useRealtime('payment-completed', refreshSelectedRestaurant);
+  useRealtime('PAYMENT_COMPLETED', refreshSelectedRestaurant);
 
   // Background polling fallback so restaurant orders & dispatch stay synced
   useEffect(() => {
