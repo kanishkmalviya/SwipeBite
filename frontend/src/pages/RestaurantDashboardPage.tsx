@@ -802,7 +802,13 @@ export function RestaurantDashboardPage() {
           </section>
 
           <RestaurantAnalyticsSection
-            orders={orders}
+            orders={orders.map((o) => {
+              const del = deliveries.find((d) => d.orderId === o.id);
+              if (del?.deliveryStatus === 'DELIVERED' && o.orderStatus !== 'DELIVERED') {
+                return { ...o, orderStatus: 'DELIVERED' };
+              }
+              return o;
+            })}
             restaurantName={
               myRestaurants.find((r) => r.id === selectedRestaurantId)?.restaurantName
             }
