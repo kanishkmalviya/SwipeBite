@@ -705,18 +705,38 @@ export function RestaurantDashboardPage() {
 
                               {!isHandedOver && !delivery && (
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <input
-                                    type="number"
-                                    placeholder="Partner ID (optional)"
-                                    value={partnerIdInputs[order.id] ?? ''}
-                                    onChange={(e) =>
-                                      setPartnerIdInputs((prev) => ({
-                                        ...prev,
-                                        [order.id]: e.target.value,
-                                      }))
-                                    }
-                                    className="w-40 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
-                                  />
+                                  {deliveryPartners.length > 0 ? (
+                                    <select
+                                      value={partnerIdInputs[order.id] ?? ''}
+                                      onChange={(e) =>
+                                        setPartnerIdInputs((prev) => ({
+                                          ...prev,
+                                          [order.id]: e.target.value,
+                                        }))
+                                      }
+                                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+                                    >
+                                      <option value="">Select Delivery Partner (optional)</option>
+                                      {deliveryPartners.map((p) => (
+                                        <option key={p.id} value={String(p.id)}>
+                                          {p.name} (#{p.id})
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    <input
+                                      type="number"
+                                      placeholder="Partner ID (optional)"
+                                      value={partnerIdInputs[order.id] ?? ''}
+                                      onChange={(e) =>
+                                        setPartnerIdInputs((prev) => ({
+                                          ...prev,
+                                          [order.id]: e.target.value,
+                                        }))
+                                      }
+                                      className="w-40 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
+                                    />
+                                  )}
                                   <Button
                                     variant="outline"
                                     size="sm"
