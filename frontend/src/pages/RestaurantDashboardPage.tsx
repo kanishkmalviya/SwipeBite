@@ -705,38 +705,27 @@ export function RestaurantDashboardPage() {
 
                               {!isHandedOver && !delivery && (
                                 <div className="flex flex-wrap items-center gap-2">
-                                  {deliveryPartners.length > 0 ? (
-                                    <select
-                                      value={partnerIdInputs[order.id] ?? ''}
-                                      onChange={(e) =>
-                                        setPartnerIdInputs((prev) => ({
-                                          ...prev,
-                                          [order.id]: e.target.value,
-                                        }))
-                                      }
-                                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
-                                    >
-                                      <option value="">Select Delivery Partner (optional)</option>
-                                      {deliveryPartners.map((p) => (
-                                        <option key={p.id} value={String(p.id)}>
-                                          {p.name} (#{p.id})
-                                        </option>
-                                      ))}
-                                    </select>
-                                  ) : (
-                                    <input
-                                      type="number"
-                                      placeholder="Partner ID (optional)"
-                                      value={partnerIdInputs[order.id] ?? ''}
-                                      onChange={(e) =>
-                                        setPartnerIdInputs((prev) => ({
-                                          ...prev,
-                                          [order.id]: e.target.value,
-                                        }))
-                                      }
-                                      className="w-40 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
-                                    />
-                                  )}
+                                  <select
+                                    value={partnerIdInputs[order.id] ?? ''}
+                                    onChange={(e) =>
+                                      setPartnerIdInputs((prev) => ({
+                                        ...prev,
+                                        [order.id]: e.target.value,
+                                      }))
+                                    }
+                                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+                                  >
+                                    <option value="">
+                                      {deliveryPartners.length > 0
+                                        ? 'Select Delivery Partner (optional)'
+                                        : 'No Delivery Partners found'}
+                                    </option>
+                                    {deliveryPartners.map((p) => (
+                                      <option key={p.id} value={String(p.id)}>
+                                        {p.name} (#{p.id})
+                                      </option>
+                                    ))}
+                                  </select>
                                   <Button
                                     variant="outline"
                                     size="sm"
@@ -749,38 +738,27 @@ export function RestaurantDashboardPage() {
 
                               {!isHandedOver && delivery && !isAssigned && (
                                 <div className="flex flex-wrap items-center gap-2">
-                                  {deliveryPartners.length > 0 ? (
-                                    <select
-                                      value={partnerIdInputs[order.id] ?? ''}
-                                      onChange={(e) =>
-                                        setPartnerIdInputs((prev) => ({
-                                          ...prev,
-                                          [order.id]: e.target.value,
-                                        }))
-                                      }
-                                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
-                                    >
-                                      <option value="">Select Delivery Partner</option>
-                                      {deliveryPartners.map((p) => (
-                                        <option key={p.id} value={String(p.id)}>
-                                          {p.name} (#{p.id})
-                                        </option>
-                                      ))}
-                                    </select>
-                                  ) : (
-                                    <input
-                                      type="number"
-                                      placeholder="Partner ID"
-                                      value={partnerIdInputs[order.id] ?? ''}
-                                      onChange={(e) =>
-                                        setPartnerIdInputs((prev) => ({
-                                          ...prev,
-                                          [order.id]: e.target.value,
-                                        }))
-                                      }
-                                      className="w-32 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
-                                    />
-                                  )}
+                                  <select
+                                    value={partnerIdInputs[order.id] ?? ''}
+                                    onChange={(e) =>
+                                      setPartnerIdInputs((prev) => ({
+                                        ...prev,
+                                        [order.id]: e.target.value,
+                                      }))
+                                    }
+                                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+                                  >
+                                    <option value="">
+                                      {deliveryPartners.length > 0
+                                        ? 'Select Delivery Partner'
+                                        : 'No Delivery Partners found'}
+                                    </option>
+                                    {deliveryPartners.map((p) => (
+                                      <option key={p.id} value={String(p.id)}>
+                                        {p.name} (#{p.id})
+                                      </option>
+                                    ))}
+                                  </select>
                                   <Button
                                     variant="primary"
                                     size="sm"
