@@ -27,6 +27,7 @@ import { deliveryService } from '../services/deliveryService';
 import { foodService } from '../services/foodService';
 import { orderService } from '../services/orderService';
 import { restaurantService } from '../services/restaurantService';
+import { axiosInstance } from '../services/api/axiosInstance';
 import type { DeliveryResponse } from '../types/delivery.types';
 import type { FoodItemResponse } from '../types/food.types';
 import type { OrderResponse } from '../types/order.types';
@@ -125,15 +126,10 @@ export function RestaurantDashboardPage() {
       const list = await restaurantService.getAllRestaurants();
       setRestaurants(list);
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'}/api/users/delivery-partners`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token') ?? ''}` },
-        });
-        if (res.ok) {
-          const partners = await res.json();
-          if (Array.isArray(partners)) setDeliveryPartners(partners);
-        }
+        const res = await axiosInstance.get('/api/users/delivery-partners');
+        if (Array.isArray(res.data)) setDeliveryPartners(res.data);
       } catch {
-        // fallback to manual input if endpoint unavailable
+        // fallback if endpoint unavailable
       }
       const owned = list.filter((r) => r.ownerId === session?.userId);
       const initial = owned[0] ?? null;
@@ -207,6 +203,13 @@ export function RestaurantDashboardPage() {
   useRealtime('delivery-updated', refreshSelectedRestaurant);
   useRealtime('payment-completed', refreshSelectedRestaurant);
   useRealtime('PAYMENT_COMPLETED', refreshSelectedRestaurant);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refreshSelectedRestaurant();
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [refreshSelectedRestaurant]);
 
   // Background polling fallback so restaurant orders & dispatch stay synced
   useEffect(() => {
