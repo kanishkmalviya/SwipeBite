@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, RefreshCw, ShieldAlert, XCircle } from 'lucide-react';
+import { CreditCard, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { ErrorState } from '../components/common/ErrorState';
@@ -13,11 +13,32 @@ import { handleApiError } from '../services/api/apiErrorHandler';
 import { orderService } from '../services/orderService';
 import { paymentService } from '../services/paymentService';
 import type { OrderResponse } from '../types/order.types';
-import type {
-  PaymentResponse,
-  PaymentStatusUpdateValue,
-} from '../types/payment.types';
+import type { PaymentResponse } from '../types/payment.types';
 import { formatCurrency } from '../utils/formatters';
+
+interface RazorpayHandlerResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayFailedResponse {
+  error?: {
+    description?: string;
+    reason?: string;
+  };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: string, cb: (response: RazorpayFailedResponse) => void) => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
 
 export function PaymentPage() {
   const { orderId: orderIdParam } = useParams<{ orderId: string }>();
@@ -70,49 +91,91 @@ export function PaymentPage() {
     void loadPaymentContext();
   }, [loadPaymentContext]);
 
-  const handleInitiatePayment = async () => {
+  const handleRazorpayCheckout = async () => {
     if (!order || !session?.userId || isProcessing) return;
+
+    if (!window.Razorpay) {
+      setActionError('Razorpay Checkout SDK failed to load. Please refresh the page.');
+      return;
+    }
+
     setIsProcessing(true);
     setActionError(null);
 
     try {
-      const created = await paymentService.createPayment({
+      const rzpOrder = await paymentService.createRazorpayOrder({
         orderId: order.id,
         customerId: session.userId,
         amount: order.totalAmount,
         paymentMethod: selectedMethod,
       });
-      setPayment(created);
-      showToast(
-        'Payment initiated',
-        'info',
-        'Confirm payment status below to complete your transaction.'
-      );
-    } catch (err) {
-      setActionError(handleApiError(err).message);
-    } finally {
-      setIsProcessing(false);
-    }
-  };
 
-  const handleUpdatePaymentStatus = async (status: PaymentStatusUpdateValue) => {
-    if (!payment || isProcessing) return;
-    setIsProcessing(true);
-    setActionError(null);
-
-    try {
-      const updated = await paymentService.updatePaymentStatus(payment.id, status);
-      setPayment(updated);
-
-      if (updated.paymentStatus === 'SUCCESS') {
-        showToast('Payment Successful!', 'success', 'Transaction Confirmed.');
-        navigate(`/orders/${orderId}/success`, { replace: true });
-      } else {
-        showToast('Transaction Failed', 'error');
+      // Refresh payment record in state
+      try {
+        const currentPayment = await paymentService.getPaymentByOrderId(order.id);
+        setPayment(currentPayment);
+      } catch {
+        // Non-blocking
       }
+
+      const options: Record<string, unknown> = {
+        key: rzpOrder.razorpayKeyId,
+        amount: rzpOrder.amountInPaise,
+        currency: rzpOrder.currency,
+        name: 'SwipeBite',
+        description: `Order #${order.id}`,
+        order_id: rzpOrder.razorpayOrderId,
+        handler: async (response: RazorpayHandlerResponse) => {
+          setIsProcessing(true);
+          setActionError(null);
+          try {
+            const verified = await paymentService.verifyRazorpayPayment({
+              orderId: order.id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+            setPayment(verified);
+            showToast('Payment Successful!', 'success', 'Transaction Verified & Confirmed.');
+            navigate(`/orders/${orderId}/success`, { replace: true });
+          } catch (verifyErr) {
+            setActionError(handleApiError(verifyErr).message);
+            showToast('Payment Verification Failed', 'error');
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsProcessing(false);
+          },
+        },
+        theme: {
+          color: '#f97316',
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', async (resp: RazorpayFailedResponse) => {
+        const reason = resp.error?.description ?? resp.error?.reason ?? 'Payment failed';
+        try {
+          const failedPayment = await paymentService.recordRazorpayFailure({
+            orderId: order.id,
+            razorpayOrderId: rzpOrder.razorpayOrderId,
+            reason,
+          });
+          setPayment(failedPayment);
+        } catch {
+          // Ignore secondary failure
+        }
+        setActionError(reason);
+        showToast('Transaction Failed', 'error', reason);
+        setIsProcessing(false);
+      });
+
+      rzp.open();
     } catch (err) {
       setActionError(handleApiError(err).message);
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -227,9 +290,9 @@ export function PaymentPage() {
             size="lg"
             fullWidth
             isLoading={isProcessing}
-            onClick={() => void handleInitiatePayment()}
+            onClick={() => void handleRazorpayCheckout()}
           >
-            Initiate Payment ({selectedMethod})
+            Pay {formatCurrency(order.totalAmount)} with Razorpay ({selectedMethod})
           </Button>
         </div>
       ) : (
@@ -250,8 +313,7 @@ export function PaymentPage() {
             {payment.paymentStatus === 'FAILED' ? (
               <div className="space-y-3">
                 <p className="text-sm font-bold text-rose-700">
-                  Transaction Failed — The previous payment attempt failed. You can retry confirming this
-                  payment now.
+                  Transaction Failed — {payment.failureReason ?? 'The previous payment attempt failed. You can retry now.'}
                 </p>
                 <Button
                   variant="primary"
@@ -259,32 +321,21 @@ export function PaymentPage() {
                   fullWidth
                   isLoading={isProcessing}
                   leftIcon={<RefreshCw className="h-4 w-4" />}
-                  onClick={() => void handleUpdatePaymentStatus('SUCCESS')}
+                  onClick={() => void handleRazorpayCheckout()}
                 >
-                  Retry &amp; Confirm Payment
+                  Retry Payment with Razorpay
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Button
-                  variant="success"
-                  size="lg"
-                  isLoading={isProcessing}
-                  leftIcon={<CheckCircle2 className="h-5 w-5" />}
-                  onClick={() => void handleUpdatePaymentStatus('SUCCESS')}
-                >
-                  Confirm Payment Success
-                </Button>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  disabled={isProcessing}
-                  leftIcon={<XCircle className="h-5 w-5 text-rose-500" />}
-                  onClick={() => void handleUpdatePaymentStatus('FAILED')}
-                >
-                  Mark Payment Failed
-                </Button>
-              </div>
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                isLoading={isProcessing}
+                onClick={() => void handleRazorpayCheckout()}
+              >
+                Complete Payment with Razorpay
+              </Button>
             )}
           </div>
         </div>
