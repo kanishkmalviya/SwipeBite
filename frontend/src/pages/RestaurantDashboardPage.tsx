@@ -803,7 +803,7 @@ export function RestaurantDashboardPage() {
 
           <RestaurantAnalyticsSection
             orders={orders.map((o) => {
-              const del = deliveries.find((d) => d.orderId === o.id);
+              const del = deliveriesByOrder[o.id];
               if (del?.deliveryStatus === 'DELIVERED' && o.orderStatus !== 'DELIVERED') {
                 return { ...o, orderStatus: 'DELIVERED' };
               }
