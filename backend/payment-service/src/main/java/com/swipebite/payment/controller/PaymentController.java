@@ -6,11 +6,8 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.swipebite.payment.dto.PaymentFailureRequest;
 import com.swipebite.payment.dto.PaymentRequest;
 import com.swipebite.payment.dto.PaymentResponse;
-import com.swipebite.payment.dto.RazorpayOrderResponse;
-import com.swipebite.payment.dto.RazorpayVerifyRequest;
 import com.swipebite.payment.service.PaymentService;
 
 @RestController
@@ -58,31 +55,5 @@ public class PaymentController {
             @RequestParam String status) {
     	System.out.println("UPDATE PAYMENT API HIT");
         return ResponseEntity.ok(paymentService.updatePaymentStatus(id, status));
-    }
-
-    @PostMapping("/razorpay/create-order")
-    public ResponseEntity<RazorpayOrderResponse> createRazorpayOrder(
-            @RequestBody PaymentRequest request) {
-        return ResponseEntity.ok(paymentService.createRazorpayOrder(request));
-    }
-
-    @PostMapping("/razorpay/verify")
-    public ResponseEntity<PaymentResponse> verifyRazorpayPayment(
-            @RequestBody RazorpayVerifyRequest request) {
-        return ResponseEntity.ok(paymentService.verifyRazorpayPayment(request));
-    }
-
-    @PostMapping("/razorpay/failure")
-    public ResponseEntity<PaymentResponse> recordRazorpayFailure(
-            @RequestBody PaymentFailureRequest request) {
-        return ResponseEntity.ok(paymentService.recordRazorpayFailure(request));
-    }
-
-    @PostMapping("/razorpay/webhook")
-    public ResponseEntity<String> handleRazorpayWebhook(
-            @RequestBody String rawPayload,
-            @RequestHeader(value = "X-Razorpay-Signature", required = false) String signature) {
-        paymentService.handleRazorpayWebhook(rawPayload, signature);
-        return ResponseEntity.ok("OK");
     }
 }

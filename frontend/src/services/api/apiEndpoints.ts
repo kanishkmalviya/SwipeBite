@@ -48,9 +48,6 @@ export const API_ENDPOINTS = {
     BY_ORDER: (orderId: number) => `/api/payments/order/${orderId}`,
     BY_CUSTOMER: (customerId: number) => `/api/payments/customer/${customerId}`,
     UPDATE_STATUS: (id: number) => `/api/payments/${id}/status`,
-    RAZORPAY_CREATE_ORDER: '/api/payments/razorpay/create-order',
-    RAZORPAY_VERIFY: '/api/payments/razorpay/verify',
-    RAZORPAY_FAILURE: '/api/payments/razorpay/failure',
   },
   DELIVERIES: {
     BASE: '/api/deliveries',

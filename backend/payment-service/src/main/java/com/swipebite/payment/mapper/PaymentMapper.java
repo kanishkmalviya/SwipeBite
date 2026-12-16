@@ -34,10 +34,6 @@ public class PaymentMapper {
         response.setPaymentMethod(payment.getPaymentMethod());
         response.setPaymentStatus(payment.getPaymentStatus());
         response.setTransactionId(payment.getTransactionId());
-        response.setRazorpayOrderId(payment.getRazorpayOrderId());
-        response.setRazorpayPaymentId(payment.getRazorpayPaymentId());
-        response.setCurrency(payment.getCurrency());
-        response.setFailureReason(payment.getFailureReason());
         response.setCreatedAt(payment.getCreatedAt());
         response.setUpdatedAt(payment.getUpdatedAt());
 
