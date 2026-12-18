@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import com.swipebite.payment.event.PaymentEventPublisher;
 
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -23,6 +24,7 @@ public class PaymentService {
 
 
 private final PaymentEventPublisher paymentEventPublisher;
+private final RestTemplate restTemplate;
 
 public PaymentService(PaymentRepository paymentRepository,
                       PaymentMapper paymentMapper,
@@ -31,6 +33,10 @@ public PaymentService(PaymentRepository paymentRepository,
     this.paymentRepository = paymentRepository;
     this.paymentMapper = paymentMapper;
     this.paymentEventPublisher = paymentEventPublisher;
+    SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+    factory.setConnectTimeout(5000);
+    factory.setReadTimeout(10000);
+    this.restTemplate = new RestTemplate(factory);
 }
 
 
@@ -111,7 +117,6 @@ public PaymentService(PaymentRepository paymentRepository,
             return;
         }
         try {
-            RestTemplate restTemplate = new RestTemplate();
             restTemplate.put(
                     "http://localhost:8085/api/orders/{id}/confirm-payment?status={status}",
                     null,

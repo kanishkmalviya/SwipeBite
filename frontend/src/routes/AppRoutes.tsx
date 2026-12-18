@@ -2,15 +2,33 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Loader } from '../components/common/Loader';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
-import { AdminAnalyticsPage } from '../pages/admin/AdminAnalyticsPage';
-import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
-import { AdminDeliveriesPage } from '../pages/admin/AdminDeliveriesPage';
-import { AdminFoodsPage } from '../pages/admin/AdminFoodsPage';
-import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
-import { AdminPaymentsPage } from '../pages/admin/AdminPaymentsPage';
-import { AdminProfilePage } from '../pages/admin/AdminProfilePage';
-import { AdminRestaurantsPage } from '../pages/admin/AdminRestaurantsPage';
-import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
+const AdminAnalyticsPage = lazy(() =>
+  import('../pages/admin/AdminAnalyticsPage').then((m) => ({ default: m.AdminAnalyticsPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('../pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminDeliveriesPage = lazy(() =>
+  import('../pages/admin/AdminDeliveriesPage').then((m) => ({ default: m.AdminDeliveriesPage }))
+);
+const AdminFoodsPage = lazy(() =>
+  import('../pages/admin/AdminFoodsPage').then((m) => ({ default: m.AdminFoodsPage }))
+);
+const AdminOrdersPage = lazy(() =>
+  import('../pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage }))
+);
+const AdminPaymentsPage = lazy(() =>
+  import('../pages/admin/AdminPaymentsPage').then((m) => ({ default: m.AdminPaymentsPage }))
+);
+const AdminProfilePage = lazy(() =>
+  import('../pages/admin/AdminProfilePage').then((m) => ({ default: m.AdminProfilePage }))
+);
+const AdminRestaurantsPage = lazy(() =>
+  import('../pages/admin/AdminRestaurantsPage').then((m) => ({ default: m.AdminRestaurantsPage }))
+);
+const AdminUsersPage = lazy(() =>
+  import('../pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
+);
 
 const HomePage = lazy(() =>
   import('../pages/HomePage').then((m) => ({ default: m.HomePage }))

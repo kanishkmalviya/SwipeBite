@@ -21,4 +21,4 @@ EXPOSE 8081
 RUN useradd -r -s /bin/false appuser
 USER appuser
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

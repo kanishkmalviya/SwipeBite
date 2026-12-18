@@ -68,6 +68,8 @@ export function CartPage() {
                 <img
                   src={resolveFoodImage(item.food.imageUrl)}
                   alt={item.food.foodName}
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     e.currentTarget.src = resolveFoodImage('');
                   }}

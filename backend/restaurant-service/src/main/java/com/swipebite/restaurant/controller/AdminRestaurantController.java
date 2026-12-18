@@ -82,7 +82,11 @@ public class AdminRestaurantController {
         if (("SUSPENDED".equals(normalized) || "REJECTED".equals(normalized))
                 && restaurant.getOwnerId() != null) {
             try {
-                RestTemplate restTemplate = new RestTemplate();
+                org.springframework.http.client.SimpleClientHttpRequestFactory factory =
+                        new org.springframework.http.client.SimpleClientHttpRequestFactory();
+                factory.setConnectTimeout(5000);
+                factory.setReadTimeout(10000);
+                RestTemplate restTemplate = new RestTemplate(factory);
                 HttpHeaders headers = new HttpHeaders();
                 if (authHeader != null && !authHeader.isBlank()) {
                     headers.set("Authorization", authHeader);

@@ -28,6 +28,7 @@ export function FoodCard({
           src={resolveFoodImage(food.imageUrl)}
           alt={food.foodName}
           loading="lazy"
+          decoding="async"
           onError={(event) => {
             event.currentTarget.src = resolveFoodImage('');
           }}

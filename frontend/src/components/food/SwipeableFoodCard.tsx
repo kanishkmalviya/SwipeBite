@@ -103,6 +103,8 @@ export function SwipeableFoodCard({
         <img
           src={resolveFoodImage(food.imageUrl)}
           alt={food.foodName}
+          loading="lazy"
+          decoding="async"
           draggable={false}
           onError={(event) => {
             event.currentTarget.src = resolveFoodImage('');
