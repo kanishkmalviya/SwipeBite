@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BarChart3, Download, RefreshCw } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { AdminAnalyticsAssistant } from '../../components/ai/AdminAnalyticsAssistant';
 import { Button } from '../../components/common/Button';
 import { ErrorState } from '../../components/common/ErrorState';
 import { Loader } from '../../components/common/Loader';
@@ -174,6 +175,8 @@ export function AdminAnalyticsPage() {
             </Button>
           </div>
         </div>
+
+        <AdminAnalyticsAssistant />
 
         {isLoading ? (
           <Loader label="Generating reports..." />

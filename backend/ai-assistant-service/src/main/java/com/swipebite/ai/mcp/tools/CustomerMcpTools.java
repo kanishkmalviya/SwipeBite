@@ -1,0 +1,296 @@
+package com.swipebite.ai.mcp.tools;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.swipebite.ai.client.SwipeBiteApiClient;
+import com.swipebite.ai.mcp.McpTool;
+import com.swipebite.ai.mcp.McpToolContext;
+import com.swipebite.ai.mcp.McpToolDefinition;
+
+@Configuration
+public class CustomerMcpTools {
+
+    private final SwipeBiteApiClient api;
+
+    public CustomerMcpTools(SwipeBiteApiClient api) {
+        this.api = api;
+    }
+
+    private Long requireCustomerId(McpToolContext ctx) {
+        if (ctx.userId() == null) {
+            throw new SecurityException("Authenticated user ID is required");
+        }
+        return ctx.userId();
+    }
+
+    private Long parseOrderId(Map<String, Object> args) {
+        Object raw = args.get("orderId");
+        if (raw == null) {
+            throw new IllegalArgumentException("orderId is required");
+        }
+        return Long.valueOf(String.valueOf(raw));
+    }
+
+    @Bean
+    public McpTool getMyOrdersTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_my_orders",
+                        "Fetch all orders placed by the authenticated customer.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                return api.getList("/api/orders/customer/" + customerId, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool trackOrderTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "track_order",
+                        "Track an order's current status and delivery progress for the authenticated customer.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("orderId", Map.of("type", "integer", "description", "Order ID to track")),
+                                "required", List.of("orderId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Long orderId = parseOrderId(args);
+                Map<String, Object> order = api.getMap("/api/orders/" + orderId, ctx);
+                if (!String.valueOf(customerId).equals(String.valueOf(order.get("customerId")))) {
+                    throw new SecurityException("You are not authorized to view this order");
+                }
+                Map<String, Object> delivery = Map.of();
+                try {
+                    delivery = api.getMap("/api/deliveries/order/" + orderId, ctx);
+                } catch (Exception ignored) {
+                }
+                return Map.of("order", order, "delivery", delivery);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getOrderDetailsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_order_details",
+                        "Get detailed information about a specific order belonging to the authenticated customer.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("orderId", Map.of("type", "integer")),
+                                "required", List.of("orderId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Long orderId = parseOrderId(args);
+                Map<String, Object> order = api.getMap("/api/orders/" + orderId, ctx);
+                if (!String.valueOf(customerId).equals(String.valueOf(order.get("customerId")))) {
+                    throw new SecurityException("You are not authorized to view this order");
+                }
+                return order;
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getDeliveryDetailsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_delivery_details",
+                        "Get delivery partner and status details for a customer's order.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("orderId", Map.of("type", "integer")),
+                                "required", List.of("orderId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Long orderId = parseOrderId(args);
+                Map<String, Object> order = api.getMap("/api/orders/" + orderId, ctx);
+                if (!String.valueOf(customerId).equals(String.valueOf(order.get("customerId")))) {
+                    throw new SecurityException("You are not authorized to view this delivery");
+                }
+                return api.getMap("/api/deliveries/order/" + orderId, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getPaymentStatusTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_payment_status",
+                        "Get payment status for a specific order of the authenticated customer.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("orderId", Map.of("type", "integer")),
+                                "required", List.of("orderId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Long orderId = parseOrderId(args);
+                Map<String, Object> payment = api.getMap("/api/payments/order/" + orderId, ctx);
+                if (!String.valueOf(customerId).equals(String.valueOf(payment.get("customerId")))) {
+                    throw new SecurityException("You are not authorized to view this payment");
+                }
+                return payment;
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getPaymentHistoryTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_payment_history",
+                        "Get all payment records for the authenticated customer.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                return api.getList("/api/payments/customer/" + customerId, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool searchFoodTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "search_food",
+                        "Search available food items by keyword, vegetarian filter, or max price.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "query", Map.of("type", "string", "description", "Food name or category keyword"),
+                                        "maxPrice", Map.of("type", "number", "description", "Maximum price in INR"),
+                                        "vegOnly", Map.of("type", "boolean", "description", "Filter vegetarian items only")
+                                )
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                String query = args.get("query") != null ? String.valueOf(args.get("query")).toLowerCase() : "";
+                Double maxPrice = args.get("maxPrice") != null ? Double.valueOf(String.valueOf(args.get("maxPrice"))) : null;
+                Boolean vegOnly = args.get("vegOnly") != null ? Boolean.valueOf(String.valueOf(args.get("vegOnly"))) : null;
+
+                List<Map<String, Object>> foods = api.getList("/api/foods", ctx);
+                return foods.stream()
+                        .filter(f -> query.isEmpty()
+                                || String.valueOf(f.getOrDefault("foodName", "")).toLowerCase().contains(query)
+                                || String.valueOf(f.getOrDefault("category", "")).toLowerCase().contains(query))
+                        .filter(f -> maxPrice == null || Double.parseDouble(String.valueOf(f.getOrDefault("price", "0"))) <= maxPrice)
+                        .filter(f -> vegOnly == null || !vegOnly || Boolean.TRUE.equals(f.get("vegetarian")) || Boolean.TRUE.equals(f.get("isVegetarian")))
+                        .limit(12)
+                        .toList();
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getRestaurantsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_restaurants",
+                        "List available restaurants on SwipeBite.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("query", Map.of("type", "string", "description", "Optional restaurant name or cuisine filter"))
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                String query = args.get("query") != null ? String.valueOf(args.get("query")).toLowerCase() : "";
+                List<Map<String, Object>> restaurants = api.getList("/api/restaurants", ctx);
+                return restaurants.stream()
+                        .filter(r -> query.isEmpty()
+                                || String.valueOf(r.getOrDefault("restaurantName", "")).toLowerCase().contains(query)
+                                || String.valueOf(r.getOrDefault("cuisineType", "")).toLowerCase().contains(query))
+                        .limit(12)
+                        .toList();
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getCustomerProfileTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_customer_profile",
+                        "Get the authenticated customer's safe profile details.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Map<String, Object> user = api.getMap("/api/users/" + customerId, ctx);
+                user.remove("password");
+                return user;
+            }
+        };
+    }
+}

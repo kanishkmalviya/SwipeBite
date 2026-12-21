@@ -10,6 +10,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { MobileNavigation } from './MobileNavigation';
 import { Sidebar } from './Sidebar';
+import { CustomerAssistantWidget } from '../ai/CustomerAssistantWidget';
 
 export function MainLayout({ children }: { children: ReactNode }) {
   const { toasts, dismissToast } = useApp();
@@ -32,6 +33,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
 
       <Footer />
       <MobileNavigation />
+      <CustomerAssistantWidget />
 
       {/* Toast Stack */}
       <div

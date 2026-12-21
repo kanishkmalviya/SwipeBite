@@ -1,0 +1,127 @@
+package com.swipebite.ai.service;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.swipebite.ai.dto.ChatRequest;
+import com.swipebite.ai.dto.ChatResponse;
+import com.swipebite.ai.mcp.McpClientService;
+import com.swipebite.ai.mcp.McpToolContext;
+
+@Service
+public class AiChatService {
+
+    private final McpClientService mcpClient;
+    private final LlmService llmService;
+    private final ObjectMapper objectMapper;
+
+    public AiChatService(McpClientService mcpClient, LlmService llmService, ObjectMapper objectMapper) {
+        this.mcpClient = mcpClient;
+        this.llmService = llmService;
+        this.objectMapper = objectMapper;
+    }
+
+    public ChatResponse handleChat(ChatRequest request, McpToolContext context) {
+        if (request == null || request.message() == null || request.message().isBlank()) {
+            throw new IllegalArgumentException("Message cannot be empty");
+        }
+
+        List<Map<String, Object>> availableTools = mcpClient.listTools(context);
+
+        if (!llmService.isConfigured()) {
+            return new ChatResponse(
+                    "AI Assistant is connected to SwipeBite MCP Server (" + availableTools.size()
+                            + " tools available for " + context.role() + "), but `LLM_API_KEY` is not configured yet on the backend.",
+                    List.of(),
+                    null,
+                    false
+            );
+        }
+
+        String systemPrompt = context.isAdmin()
+                ? "You are SwipeBite Admin Analytics AI. Use only the provided MCP tools to answer business, revenue, order, payment, restaurant, and delivery questions. Never invent numbers or percentages. Always state the timezone when reporting metrics."
+                : "You are SwipeBite Customer Assistant. Use only the provided MCP tools to help the customer track orders, check payment status, browse food/restaurants, or view their profile. Never invent order statuses or payment details.";
+
+        List<Map<String, Object>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content", systemPrompt));
+        if (request.history() != null) {
+            int start = Math.max(0, request.history().size() - 6);
+            for (int i = start; i < request.history().size(); i++) {
+                Map<String, String> h = request.history().get(i);
+                if (h.get("role") != null && h.get("content") != null) {
+                    messages.add(Map.of("role", h.get("role"), "content", h.get("content")));
+                }
+            }
+        }
+        messages.add(Map.of("role", "user", "content", request.message()));
+
+        List<String> toolsUsed = new ArrayList<>();
+        Object lastToolData = null;
+
+        for (int step = 0; step < 4; step++) {
+            JsonNode completion = llmService.chatCompletion(messages, availableTools);
+            JsonNode choiceMessage = completion.path("choices").path(0).path("message");
+            JsonNode toolCalls = choiceMessage.path("tool_calls");
+
+            if (!toolCalls.isArray() || toolCalls.isEmpty()) {
+                String content = choiceMessage.path("content").asText("I could not generate a response.");
+                return new ChatResponse(content, toolsUsed, lastToolData, true);
+            }
+
+            Map<String, Object> assistantMsg = new LinkedHashMap<>();
+            assistantMsg.put("role", "assistant");
+            assistantMsg.put("content", choiceMessage.path("content").isNull() ? "" : choiceMessage.path("content").asText(""));
+            assistantMsg.put("tool_calls", objectMapper.convertValue(toolCalls, new TypeReference<List<Map<String, Object>>>() {}));
+            messages.add(assistantMsg);
+
+            for (JsonNode tc : toolCalls) {
+                String toolCallId = tc.path("id").asText();
+                String toolName = tc.path("function").path("name").asText();
+                String argsJson = tc.path("function").path("arguments").asText("{}");
+
+                Map<String, Object> args;
+                try {
+                    args = objectMapper.readValue(argsJson, new TypeReference<>() {});
+                } catch (Exception e) {
+                    args = Map.of();
+                }
+
+                Object toolResult;
+                try {
+                    toolResult = mcpClient.callTool(toolName, args, context);
+                    toolsUsed.add(toolName);
+                    lastToolData = toolResult;
+                } catch (Exception e) {
+                    toolResult = Map.of("error", e.getMessage());
+                }
+
+                String resultText;
+                try {
+                    resultText = objectMapper.writeValueAsString(toolResult);
+                } catch (Exception e) {
+                    resultText = String.valueOf(toolResult);
+                }
+
+                messages.add(Map.of(
+                        "role", "tool",
+                        "tool_call_id", toolCallId,
+                        "content", resultText
+                ));
+            }
+        }
+
+        return new ChatResponse(
+                "I gathered the requested data, but reached the maximum reasoning steps. Please try a more specific question.",
+                toolsUsed,
+                lastToolData,
+                true
+        );
+    }
+}
