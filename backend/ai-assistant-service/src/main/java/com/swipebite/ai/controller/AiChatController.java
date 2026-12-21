@@ -2,10 +2,12 @@ package com.swipebite.ai.controller;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -87,5 +89,16 @@ public class AiChatController {
             }
         }
         return null;
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ChatResponse> handleException(Exception ex) {
+        String msg = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
+        return ResponseEntity.ok(new ChatResponse(
+                "AI Assistant error: " + msg,
+                List.of(),
+                null,
+                llmService.isConfigured()
+        ));
     }
 }
