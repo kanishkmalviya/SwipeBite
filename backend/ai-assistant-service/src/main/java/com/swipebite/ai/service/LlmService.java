@@ -87,7 +87,7 @@ public class LlmService {
                 throw new IllegalStateException("LLM rate limit reached. Please try again in a moment.");
             }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("LLM provider error (HTTP " + response.statusCode() + ")");
+                throw new IllegalStateException("LLM provider error (HTTP " + response.statusCode() + "): " + response.body());
             }
             return objectMapper.readTree(response.body());
         } catch (IllegalStateException e) {
