@@ -1,5 +1,7 @@
 package com.swipebite.ai.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.swipebite.ai.dto.ChatRequest;
 import com.swipebite.ai.dto.ChatResponse;
 import com.swipebite.ai.mcp.McpToolContext;
@@ -23,10 +27,12 @@ public class AiChatController {
 
     private final AiChatService aiChatService;
     private final LlmService llmService;
+    private final ObjectMapper objectMapper;
 
-    public AiChatController(AiChatService aiChatService, LlmService llmService) {
+    public AiChatController(AiChatService aiChatService, LlmService llmService, ObjectMapper objectMapper) {
         this.aiChatService = aiChatService;
         this.llmService = llmService;
+        this.objectMapper = objectMapper;
     }
 
     @GetMapping("/health")
@@ -42,10 +48,11 @@ public class AiChatController {
             @RequestBody ChatRequest request,
             @RequestHeader(value = "X-Authenticated-User-Id", required = false) Long userId,
             @RequestHeader(value = "Authorization", required = false) String authorization) {
-        if (userId == null) {
+        Long resolvedUserId = resolveUserId(userId, authorization);
+        if (resolvedUserId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        McpToolContext context = new McpToolContext(userId, "CUSTOMER", authorization);
+        McpToolContext context = new McpToolContext(resolvedUserId, "CUSTOMER", authorization);
         return ResponseEntity.ok(aiChatService.handleChat(request, context));
     }
 
@@ -54,10 +61,31 @@ public class AiChatController {
             @RequestBody ChatRequest request,
             @RequestHeader(value = "X-Authenticated-User-Id", required = false) Long userId,
             @RequestHeader(value = "Authorization", required = false) String authorization) {
-        if (userId == null) {
+        Long resolvedUserId = resolveUserId(userId, authorization);
+        if (resolvedUserId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        McpToolContext context = new McpToolContext(userId, "ADMIN", authorization);
+        McpToolContext context = new McpToolContext(resolvedUserId, "ADMIN", authorization);
         return ResponseEntity.ok(aiChatService.handleChat(request, context));
+    }
+
+    private Long resolveUserId(Long headerUserId, String authorization) {
+        if (headerUserId != null) {
+            return headerUserId;
+        }
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            try {
+                String[] parts = authorization.substring(7).split("\\.");
+                if (parts.length >= 2) {
+                    String payload = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
+                    JsonNode node = objectMapper.readTree(payload);
+                    if (node.hasNonNull("userId")) {
+                        return node.get("userId").asLong();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
     }
 }
