@@ -9,9 +9,17 @@
 
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
     background-color: #fffbf7;
     color: #0f172a;
     overflow-x: hidden;
+  }
+
+  /* Clear WCAG AA keyboard focus outline */
+  :focus-visible {
+    outline: 2px solid #f43f5e;
+    outline-offset: 2px;
   }
 
   /* Fast, GPU-accelerated hover & press micro-animations */
@@ -86,6 +94,22 @@
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+/* Shimmer skeleton loader */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
 
 /* Respect user reduced-motion preferences */

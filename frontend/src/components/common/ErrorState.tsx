@@ -14,16 +14,18 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div
-      className="flex flex-col items-center justify-center rounded-3xl border border-rose-100 bg-rose-50/70 px-6 py-12 text-center"
+      className="flex flex-col items-center justify-center rounded-3xl border border-rose-200/80 bg-rose-50/80 px-6 py-14 text-center shadow-card"
       role="alert"
     >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 shadow-sm">
         <AlertCircle className="h-6 w-6" />
       </div>
-      <h3 className="text-base font-bold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-600">{message}</p>
+      <h3 className="text-lg font-extrabold text-slate-900">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-700">
+        {message}
+      </p>
       {onRetry && (
-        <div className="mt-5">
+        <div className="mt-6">
           <Button
             variant="outline"
             size="sm"
