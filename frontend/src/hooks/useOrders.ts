@@ -33,16 +33,20 @@ export function useOrders(customerId: number | null) {
     void fetchOrders();
   }, [fetchOrders]);
 
-  useRealtime('order-created', fetchOrders);
-  useRealtime('order-status-updated', fetchOrders);
-  useRealtime('payment-updated', fetchOrders);
-  useRealtime('delivery-updated', fetchOrders);
+  const silentRefresh = useCallback(() => {
+    void fetchOrders(true);
+  }, [fetchOrders]);
+
+  useRealtime('order-created', silentRefresh);
+  useRealtime('order-status-updated', silentRefresh);
+  useRealtime('payment-updated', silentRefresh);
+  useRealtime('delivery-updated', silentRefresh);
 
   useEffect(() => {
     if (!customerId) return;
     const timer = window.setInterval(() => {
-      void fetchOrders();
-    }, 15000);
+      void fetchOrders(true);
+    }, 30000);
     return () => window.clearInterval(timer);
   }, [customerId, fetchOrders]);
 
