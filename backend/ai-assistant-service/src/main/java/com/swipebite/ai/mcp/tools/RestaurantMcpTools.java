@@ -1,0 +1,170 @@
+package com.swipebite.ai.mcp.tools;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.swipebite.ai.client.SwipeBiteApiClient;
+import com.swipebite.ai.mcp.McpTool;
+import com.swipebite.ai.mcp.McpToolContext;
+import com.swipebite.ai.mcp.McpToolDefinition;
+
+@Configuration
+public class RestaurantMcpTools {
+
+    private static final String TIMEZONE = "Asia/Kolkata";
+    private final SwipeBiteApiClient api;
+
+    public RestaurantMcpTools(SwipeBiteApiClient api) {
+        this.api = api;
+    }
+
+    private Long requireOwnerId(McpToolContext ctx) {
+        if (ctx.userId() == null) {
+            throw new SecurityException("Authenticated restaurant owner ID is required");
+        }
+        return ctx.userId();
+    }
+
+    private List<Map<String, Object>> getOwnedRestaurants(McpToolContext ctx) {
+        Long ownerId = requireOwnerId(ctx);
+        List<Map<String, Object>> all = api.getList("/api/restaurants", ctx);
+        return all.stream()
+                .filter(r -> String.valueOf(ownerId).equals(String.valueOf(r.get("ownerId"))))
+                .toList();
+    }
+
+    private double toDouble(Object val) {
+        if (val == null) return 0.0;
+        try {
+            return Double.parseDouble(String.valueOf(val));
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
+    @Bean
+    public McpTool getMyRestaurantsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_my_restaurants",
+                        "Fetch all restaurants owned by the authenticated restaurant owner.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                return getOwnedRestaurants(ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getRestaurantOrdersTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_restaurant_orders",
+                        "Fetch orders for the authenticated owner's restaurants, optionally filtered by status.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "status", Map.of("type", "string", "description", "Optional order status filter e.g. PLACED, PREPARING, READY, DELIVERED")
+                                )
+                        ),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                String statusFilter = args.get("status") != null ? String.valueOf(args.get("status")).trim().toUpperCase() : "";
+                List<Map<String, Object>> owned = getOwnedRestaurants(ctx);
+                return owned.stream()
+                        .flatMap(r -> api.getList("/api/orders/restaurant/" + r.get("id"), ctx).stream())
+                        .filter(o -> statusFilter.isEmpty() || statusFilter.equalsIgnoreCase(String.valueOf(o.get("orderStatus"))))
+                        .toList();
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getRestaurantMenuTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_restaurant_menu",
+                        "Fetch all food items on the menu for the authenticated owner's restaurants.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                List<Map<String, Object>> owned = getOwnedRestaurants(ctx);
+                return owned.stream()
+                        .flatMap(r -> api.getList("/api/foods/restaurant/" + r.get("id"), ctx).stream())
+                        .toList();
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getRestaurantAnalyticsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_restaurant_analytics",
+                        "Compute order counts, status breakdown, and revenue for the authenticated owner's restaurants.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                List<Map<String, Object>> owned = getOwnedRestaurants(ctx);
+                List<Map<String, Object>> orders = owned.stream()
+                        .flatMap(r -> api.getList("/api/orders/restaurant/" + r.get("id"), ctx).stream())
+                        .toList();
+
+                Map<String, Long> byStatus = orders.stream()
+                        .collect(Collectors.groupingBy(
+                                o -> String.valueOf(o.getOrDefault("orderStatus", "UNKNOWN")),
+                                Collectors.counting()
+                        ));
+                double totalOrderValue = orders.stream()
+                        .mapToDouble(o -> toDouble(o.get("totalAmount")))
+                        .sum();
+                double paidRevenue = orders.stream()
+                        .filter(o -> "SUCCESS".equalsIgnoreCase(String.valueOf(o.get("paymentStatus"))))
+                        .mapToDouble(o -> toDouble(o.get("totalAmount")))
+                        .sum();
+
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("restaurantCount", owned.size());
+                result.put("totalOrders", orders.size());
+                result.put("byStatus", byStatus);
+                result.put("totalOrderValue", Math.round(totalOrderValue * 100.0) / 100.0);
+                result.put("paidRevenue", Math.round(paidRevenue * 100.0) / 100.0);
+                result.put("timezone", TIMEZONE);
+                result.put("generatedAt", ZonedDateTime.now(ZoneId.of(TIMEZONE)).toString());
+                return result;
+            }
+        };
+    }
+}

@@ -5,6 +5,8 @@ import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
 import { Loader } from '../components/common/Loader';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { RoleAssistantWidget } from '../components/ai/RoleAssistantWidget';
+import { aiService } from '../services/aiService';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../hooks/useAuth';
 import { useRealtime } from '../hooks/useRealtime';
@@ -273,6 +275,18 @@ export function DeliveryDashboardPage() {
           })}
         </div>
       )}
+      <RoleAssistantWidget
+        title="Delivery AI Assistant"
+        subtitle="MCP-powered assignments & stats"
+        welcomeMessage="Hi! Ask me about your assigned deliveries, pickup status, or completion summary."
+        quickPrompts={[
+          'Show my assigned deliveries',
+          'Show my completed deliveries summary',
+          'Any pending deliveries right now?',
+        ]}
+        accentBgClass="bg-sky-600 hover:bg-sky-700"
+        onSend={aiService.sendDeliveryMessage}
+      />
     </div>
   );
 }

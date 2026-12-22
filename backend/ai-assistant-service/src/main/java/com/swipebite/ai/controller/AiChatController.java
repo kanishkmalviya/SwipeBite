@@ -71,6 +71,32 @@ public class AiChatController {
         return ResponseEntity.ok(aiChatService.handleChat(request, context));
     }
 
+    @PostMapping("/restaurant/chat")
+    public ResponseEntity<ChatResponse> restaurantChat(
+            @RequestBody ChatRequest request,
+            @RequestHeader(value = "X-Authenticated-User-Id", required = false) Long userId,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        Long resolvedUserId = resolveUserId(userId, authorization);
+        if (resolvedUserId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        McpToolContext context = new McpToolContext(resolvedUserId, "RESTAURANT", authorization);
+        return ResponseEntity.ok(aiChatService.handleChat(request, context));
+    }
+
+    @PostMapping("/delivery/chat")
+    public ResponseEntity<ChatResponse> deliveryChat(
+            @RequestBody ChatRequest request,
+            @RequestHeader(value = "X-Authenticated-User-Id", required = false) Long userId,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        Long resolvedUserId = resolveUserId(userId, authorization);
+        if (resolvedUserId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        McpToolContext context = new McpToolContext(resolvedUserId, "DELIVERY_PARTNER", authorization);
+        return ResponseEntity.ok(aiChatService.handleChat(request, context));
+    }
+
     private Long resolveUserId(Long headerUserId, String authorization) {
         if (headerUserId != null) {
             return headerUserId;

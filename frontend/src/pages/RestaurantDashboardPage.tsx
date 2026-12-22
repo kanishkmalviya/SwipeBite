@@ -17,6 +17,8 @@ import { ErrorState } from '../components/common/ErrorState';
 import { Input } from '../components/common/Input';
 import { Loader } from '../components/common/Loader';
 import { Modal } from '../components/common/Modal';
+import { RoleAssistantWidget } from '../components/ai/RoleAssistantWidget';
+import { aiService } from '../services/aiService';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { RestaurantAnalyticsSection } from '../components/restaurant/RestaurantAnalyticsSection';
 import { useApp } from '../context/AppContext';
@@ -1063,6 +1065,18 @@ export function RestaurantDashboardPage() {
           </form>
         ) : null}
       </Modal>
+      <RoleAssistantWidget
+        title="Restaurant AI Assistant"
+        subtitle="MCP-powered orders, menu & sales"
+        welcomeMessage="Hi! Ask me about your incoming orders, menu items, or revenue analytics."
+        quickPrompts={[
+          'Show my pending orders',
+          'Show my restaurant revenue analytics',
+          'List all items on my menu',
+        ]}
+        accentBgClass="bg-emerald-600 hover:bg-emerald-700"
+        onSend={aiService.sendRestaurantMessage}
+      />
     </div>
   );
 }

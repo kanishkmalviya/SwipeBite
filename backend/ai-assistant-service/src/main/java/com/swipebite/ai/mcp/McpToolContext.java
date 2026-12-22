@@ -12,4 +12,12 @@ public record McpToolContext(
     public boolean isCustomer() {
         return "CUSTOMER".equalsIgnoreCase(role);
     }
+
+    public boolean isRestaurant() {
+        return "RESTAURANT".equalsIgnoreCase(role);
+    }
+
+    public boolean isDeliveryPartner() {
+        return "DELIVERY_PARTNER".equalsIgnoreCase(role);
+    }
 }
