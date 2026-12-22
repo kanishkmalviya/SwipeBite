@@ -20,7 +20,8 @@
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.16s ease,
       background-color 0.15s ease,
-      color 0.15s ease;
+      color 0.15s ease,
+      opacity 0.2s ease;
   }
 
   button:not(:disabled):hover {
@@ -44,9 +45,63 @@
   }
 }
 
+@keyframes aiPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .page-transition {
   animation: pageEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
+}
+
+.ai-panel-enter {
+  animation: aiPanelEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: bottom right;
+  will-change: transform, opacity;
+}
+
+/* Premium lightweight CSS 3D card depth & glassmorphism */
+.card-3d {
+  transform: perspective(1000px) translateZ(0);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+  will-change: transform;
+}
+
+.card-3d:hover {
+  transform: perspective(1000px) translateY(-4px) rotateX(1.5deg) rotateY(-1deg);
+  box-shadow: 0 20px 35px -12px rgba(15, 23, 42, 0.14),
+    0 6px 14px -6px rgba(244, 63, 94, 0.08);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-3d:hover {
+    transform: none;
+  }
 }
 
 @layer utilities {

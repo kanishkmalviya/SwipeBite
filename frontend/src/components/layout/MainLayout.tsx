@@ -35,9 +35,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
       <MobileNavigation />
       <CustomerAssistantWidget />
 
-      {/* Toast Stack */}
+      {/* Toast Stack (positioned top-right so it never overlaps the floating Ask AI button) */}
       <div
-        className="pointer-events-none fixed bottom-20 right-4 z-50 flex w-full max-w-sm flex-col gap-2 md:bottom-6"
+        className="pointer-events-none fixed right-4 top-20 z-50 flex w-full max-w-sm flex-col gap-2"
         aria-live="polite"
       >
         {toasts.map((toast) => (

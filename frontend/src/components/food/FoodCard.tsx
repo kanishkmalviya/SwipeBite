@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Eye, Plus, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { FoodItemResponse } from '../../types/food.types';
@@ -12,14 +13,14 @@ interface FoodCardProps {
   extraAction?: React.ReactNode;
 }
 
-export function FoodCard({
+export const FoodCard = memo(function FoodCard({
   food,
   restaurantName,
   onAddToCart,
   extraAction,
 }: FoodCardProps) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-card transition-transform duration-200 hover:-translate-y-0.5">
+    <article className="card-3d group flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-card">
       <Link
         to={`/foods/${food.id}`}
         className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100"
@@ -84,4 +85,4 @@ export function FoodCard({
       </div>
     </article>
   );
-}
+});

@@ -8,20 +8,27 @@ import type {
 } from '../types/restaurant.types';
 import { API_ENDPOINTS } from './api/apiEndpoints';
 import { axiosInstance } from './api/axiosInstance';
+import { cachedGet, invalidateCacheByPrefix } from './api/requestCache';
+
+const CACHE_PREFIX = 'restaurants:';
 
 export const restaurantService = {
   async getAllRestaurants(): Promise<RestaurantResponse[]> {
-    const { data } = await axiosInstance.get<RestaurantResponse[]>(
-      API_ENDPOINTS.RESTAURANTS.BASE
-    );
-    return data;
+    return cachedGet(`${CACHE_PREFIX}all`, async () => {
+      const { data } = await axiosInstance.get<RestaurantResponse[]>(
+        API_ENDPOINTS.RESTAURANTS.BASE
+      );
+      return data;
+    });
   },
 
   async getRestaurantById(id: number): Promise<RestaurantResponse> {
-    const { data } = await axiosInstance.get<RestaurantResponse>(
-      API_ENDPOINTS.RESTAURANTS.BY_ID(id)
-    );
-    return data;
+    return cachedGet(`${CACHE_PREFIX}id:${id}`, async () => {
+      const { data } = await axiosInstance.get<RestaurantResponse>(
+        API_ENDPOINTS.RESTAURANTS.BY_ID(id)
+      );
+      return data;
+    });
   },
 
   async registerRestaurant(payload: RestaurantRequest): Promise<RestaurantResponse> {
@@ -29,6 +36,7 @@ export const restaurantService = {
       API_ENDPOINTS.RESTAURANTS.REGISTER,
       payload
     );
+    invalidateCacheByPrefix(CACHE_PREFIX);
     return data;
   },
 
@@ -40,6 +48,7 @@ export const restaurantService = {
       API_ENDPOINTS.RESTAURANTS.BY_ID(id),
       payload
     );
+    invalidateCacheByPrefix(CACHE_PREFIX);
     return data;
   },
 
