@@ -23,8 +23,8 @@ public class SecurityConfig {
     @Bean
     public RestTemplate restTemplate() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(5000);
-        factory.setReadTimeout(15000);
+        factory.setConnectTimeout(10000);
+        factory.setReadTimeout(60000);
         return new RestTemplate(factory);
     }
 }
