@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { RoleAssistantWidget } from '../ai/RoleAssistantWidget';
+import { aiService } from '../../services/aiService';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -127,6 +129,18 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </div>
         {children}
       </div>
+      <RoleAssistantWidget
+        title="Admin AI Assistant"
+        subtitle="MCP-powered live business analytics"
+        welcomeMessage="Hi Admin! Ask me about revenue, orders, top restaurants, payments, or deliveries."
+        quickPrompts={[
+          'What is our total revenue and collected payments?',
+          'Show order status summary and cancellation rate',
+          'Which restaurants have the most orders?',
+        ]}
+        accentBgClass="bg-slate-900 hover:bg-slate-800"
+        onSend={aiService.sendAdminMessage}
+      />
     </div>
   );
 }

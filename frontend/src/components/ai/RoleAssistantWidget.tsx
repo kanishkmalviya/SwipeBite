@@ -63,7 +63,7 @@ export function RoleAssistantWidget({
   };
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 md:bottom-6 md:right-6">
+    <div className="fixed bottom-20 right-4 z-50 md:bottom-6 md:right-6">
       {!isOpen ? (
         <button
           type="button"
