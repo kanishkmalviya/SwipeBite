@@ -14,6 +14,13 @@ interface RoleAssistantWidgetProps {
   onSend: (payload: AiChatRequest) => Promise<AiChatResponse>;
 }
 
+function formatAssistantText(text: string): string {
+  return text
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/^\*\s+/gm, '• ');
+}
+
 export const RoleAssistantWidget = memo(function RoleAssistantWidget({
   title,
   subtitle,
@@ -161,7 +168,7 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
                       : 'border border-slate-200/70 bg-white text-slate-800'
                   }`}
                 >
-                  {msg.content}
+                  {msg.role === 'assistant' ? formatAssistantText(msg.content) : msg.content}
                 </div>
                 <div className="mt-1 flex items-center gap-2">
                   {msg.toolsUsed && msg.toolsUsed.length > 0 && (

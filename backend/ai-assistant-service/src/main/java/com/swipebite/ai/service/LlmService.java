@@ -82,9 +82,22 @@ public class LlmService {
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = null;
+            for (int attempt = 0; attempt < 3; attempt++) {
+                response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() != 503 && response.statusCode() != 429) {
+                    break;
+                }
+                if (attempt < 2) {
+                    Thread.sleep(1500L * (attempt + 1));
+                }
+            }
+
             if (response.statusCode() == 429) {
-                throw new IllegalStateException("LLM rate limit reached. Please try again in a moment.");
+                throw new IllegalStateException("AI is busy right now (rate limit). Please try again in a few seconds.");
+            }
+            if (response.statusCode() == 503) {
+                throw new IllegalStateException("Gemini is experiencing temporary high demand. Please retry in a moment.");
             }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new IllegalStateException("LLM provider error (HTTP " + response.statusCode() + "): " + response.body());
