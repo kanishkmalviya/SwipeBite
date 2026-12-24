@@ -54,7 +54,11 @@ public class AiChatController {
         if (resolvedUserId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        McpToolContext context = new McpToolContext(resolvedUserId, "CUSTOMER", authorization);
+        ChatRequest.UserLocation loc = request != null ? request.location() : null;
+        McpToolContext context = (loc != null && loc.isValid())
+                ? new McpToolContext(resolvedUserId, "CUSTOMER", authorization,
+                        loc.latitude(), loc.longitude(), loc.accuracy(), true)
+                : new McpToolContext(resolvedUserId, "CUSTOMER", authorization);
         return ResponseEntity.ok(aiChatService.handleChat(request, context));
     }
 

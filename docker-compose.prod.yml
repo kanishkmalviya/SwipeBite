@@ -232,6 +232,23 @@ services:
     networks:
       - swipebite-network
 
+  ai-assistant-service:
+    build: ./backend/ai-assistant-service
+    image: swipebite-ai-assistant
+    container_name: swipebite-ai-assistant
+    restart: unless-stopped
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *common-env
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: swipebite-kafka-docker:9092
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - swipebite-network
+
   frontend:
     build:
       context: ./frontend

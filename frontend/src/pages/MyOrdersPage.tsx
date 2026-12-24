@@ -94,7 +94,7 @@ export function MyOrdersPage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={reload}
+          onClick={() => reload()}
           leftIcon={<RefreshCw className="h-4 w-4" />}
         >
           Refresh

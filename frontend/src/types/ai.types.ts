@@ -5,9 +5,17 @@ export interface AiChatMessage {
   data?: unknown;
 }
 
+export interface AiLocationPayload {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  trackingEnabled: boolean;
+}
+
 export interface AiChatRequest {
   message: string;
   history: Array<{ role: string; content: string }>;
+  location?: AiLocationPayload;
 }
 
 export interface AiChatResponse {

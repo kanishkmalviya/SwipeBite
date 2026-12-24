@@ -9,6 +9,8 @@ interface RoleAssistantWidgetProps {
   welcomeMessage: string;
   quickPrompts: string[];
   accentBgClass?: string;
+  headerExtra?: React.ReactNode;
+  statusBanner?: React.ReactNode;
   onSend: (payload: AiChatRequest) => Promise<AiChatResponse>;
 }
 
@@ -18,6 +20,8 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
   welcomeMessage,
   quickPrompts,
   accentBgClass = 'bg-brand-500 hover:bg-brand-600',
+  headerExtra,
+  statusBanner,
   onSend,
 }: RoleAssistantWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -121,6 +125,7 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
+              {headerExtra}
               <button
                 type="button"
                 onClick={handleClear}
@@ -140,6 +145,8 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
               </button>
             </div>
           </div>
+
+          {statusBanner}
 
           <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm">
             {messages.map((msg, idx) => (

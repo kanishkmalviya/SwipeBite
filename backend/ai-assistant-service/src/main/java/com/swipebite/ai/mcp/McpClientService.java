@@ -72,20 +72,27 @@ public class McpClientService {
     }
 
     public Object callTool(String toolName, Map<String, Object> arguments, McpToolContext context) {
+        boolean isExternal = externalToolNames.contains(toolName);
+        if (isExternal && !context.isCustomer()) {
+            throw new SecurityException("External restaurant discovery tools are only available to CUSTOMER");
+        }
+
+        Map<String, Object> finalArgs = new java.util.LinkedHashMap<>(arguments != null ? arguments : Map.of());
+        if (isExternal && context.hasLiveLocation()
+                && ("search_restaurants".equals(toolName) || "search_dishes".equals(toolName))) {
+            finalArgs.putIfAbsent("lat", context.latitude());
+            finalArgs.putIfAbsent("lon", context.longitude());
+        }
+
         Map<String, Object> rpcRequest = Map.of(
                 "jsonrpc", "2.0",
                 "id", UUID.randomUUID().toString(),
                 "method", "tools/call",
                 "params", Map.of(
                         "name", toolName,
-                        "arguments", arguments != null ? arguments : Map.of()
+                        "arguments", finalArgs
                 )
         );
-
-        boolean isExternal = externalToolNames.contains(toolName);
-        if (isExternal && !context.isCustomer()) {
-            throw new SecurityException("External restaurant discovery tools are only available to CUSTOMER");
-        }
 
         String targetUrl = isExternal ? indiaRestrosMcpUrl : mcpServerUrl;
         Map<String, Object> result = sendRpc(targetUrl, rpcRequest, context, !isExternal);

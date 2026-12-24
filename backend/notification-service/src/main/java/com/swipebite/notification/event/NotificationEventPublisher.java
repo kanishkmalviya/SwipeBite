@@ -1,6 +1,8 @@
 
 package com.swipebite.notification.event;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +13,7 @@ import com.swipebite.notification.entity.UserNotification;
 @Service
 public class NotificationEventPublisher {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificationEventPublisher.class);
     private static final String TOPIC = "notification-created";
 
     private final KafkaTemplate<String, String> kafkaTemplate;
@@ -36,7 +39,14 @@ public class NotificationEventPublisher {
 
             String message = objectMapper.writeValueAsString(event);
 
-            kafkaTemplate.send(TOPIC, message);
+            kafkaTemplate.send(TOPIC, message)
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            log.error("KAFKA NOTIFICATION EVENT FAILED: {}", ex.getMessage());
+                        } else {
+                            log.info("NOTIFICATION EVENT PUBLISHED: {}", message);
+                        }
+                    });
 
         } catch (JsonProcessingException e) {
             throw new RuntimeException(

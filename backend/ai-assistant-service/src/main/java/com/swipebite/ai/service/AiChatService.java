@@ -53,7 +53,10 @@ public class AiChatService {
         } else if (context.isDeliveryPartner()) {
             systemPrompt = "You are SwipeBite Delivery Partner AI Assistant. Use only the provided MCP tools to help the delivery partner view their assigned deliveries, delivery details, and completion stats. Never invent ETA, location, or earnings.";
         } else {
-            systemPrompt = "You are SwipeBite Customer Assistant. Use only the provided MCP tools to help the customer track orders, check payment status, view their profile, and discover restaurants, dishes, menus, places, or table booking options (including IndiaRestros MCP tools for India-wide restaurant/dish discovery). Never invent order statuses, payment details, or restaurant data.";
+            String locNote = context.hasLiveLocation()
+                    ? " The customer has live GPS tracking enabled (lat=" + context.latitude() + ", lon=" + context.longitude() + "); prefer nearby search with lat/lon when they ask for nearby restaurants or dishes."
+                    : "";
+            systemPrompt = "You are SwipeBite Customer Assistant. Use only the provided MCP tools to help the customer track orders, check payment status, view their profile, and discover restaurants, dishes, menus, places, or table booking options (including IndiaRestros MCP tools for India-wide restaurant/dish discovery). Never invent order statuses, payment details, or restaurant data." + locNote;
         }
 
         List<Map<String, Object>> messages = new ArrayList<>();

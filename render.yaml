@@ -45,6 +45,26 @@ services:
         value: https://swipebite-notification-service.onrender.com
 
   - type: web
+    name: swipebite-ai-assistant-service
+    runtime: docker
+    dockerfilePath: ./backend/ai-assistant-service/Dockerfile
+    dockerContext: ./backend/ai-assistant-service
+    plan: free
+    envVars:
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        value: kafka-3c0c9040-swipebite.a.aivencloud.com:20068
+      - key: SPRING_KAFKA_SECURITY_PROTOCOL
+        value: SASL_SSL
+      - key: SPRING_KAFKA_SASL_MECHANISM
+        value: SCRAM-SHA-256
+      - key: SPRING_KAFKA_SASL_JAAS_CONFIG
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+
+  - type: web
     name: swipebite-user-service
     runtime: docker
     dockerfilePath: ./backend/user-service/Dockerfile
