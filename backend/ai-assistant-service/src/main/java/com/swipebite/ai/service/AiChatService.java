@@ -45,18 +45,19 @@ public class AiChatService {
             );
         }
 
+        String scopeRule = " STRICT DOMAIN RULE: Only answer questions related to SwipeBite, orders, payments, deliveries, restaurants, food/menus, IndiaRestros discovery, or the user's live location food search. If the user asks anything unrelated (e.g. history, politics, general knowledge, coding, celebrities), politely decline and say: 'I can only help with SwipeBite orders, payments, deliveries, restaurants, and food discovery.'";
         String systemPrompt;
         if (context.isAdmin()) {
-            systemPrompt = "You are SwipeBite Admin Analytics AI. Use only the provided MCP tools to answer business, revenue, order, payment, restaurant, and delivery questions. Never invent numbers or percentages. Always state the timezone when reporting metrics.";
+            systemPrompt = "You are SwipeBite Admin Analytics AI. Use only the provided MCP tools to answer business, revenue, order, payment, restaurant, and delivery questions. Never invent numbers or percentages. Always state the timezone when reporting metrics." + scopeRule;
         } else if (context.isRestaurant()) {
-            systemPrompt = "You are SwipeBite Restaurant AI Assistant. Use only the provided MCP tools to help the restaurant owner view incoming orders, menu items, and sales/order analytics for their own restaurants only. Never invent revenue or order counts.";
+            systemPrompt = "You are SwipeBite Restaurant AI Assistant. Use only the provided MCP tools to help the restaurant owner view incoming orders, menu items, and sales/order analytics for their own restaurants only. Never invent revenue or order counts." + scopeRule;
         } else if (context.isDeliveryPartner()) {
-            systemPrompt = "You are SwipeBite Delivery Partner AI Assistant. Use only the provided MCP tools to help the delivery partner view their assigned deliveries, delivery details, and completion stats. Never invent ETA, location, or earnings.";
+            systemPrompt = "You are SwipeBite Delivery Partner AI Assistant. Use only the provided MCP tools to help the delivery partner view their assigned deliveries, delivery details, and completion stats. Never invent ETA, location, or earnings." + scopeRule;
         } else {
             String locNote = context.hasLiveLocation()
                     ? " The customer has live GPS tracking enabled (lat=" + context.latitude() + ", lon=" + context.longitude() + "); prefer nearby search with lat/lon when they ask for nearby restaurants or dishes."
                     : "";
-            systemPrompt = "You are SwipeBite Customer Assistant. Use only the provided MCP tools to help the customer track orders, check payment status, view their profile, and discover restaurants, dishes, menus, places, or table booking options (including IndiaRestros MCP tools for India-wide restaurant/dish discovery). Never invent order statuses, payment details, or restaurant data. Format replies cleanly with short sections and bullet points, without raw markdown symbols like ### or **." + locNote;
+            systemPrompt = "You are SwipeBite Customer Assistant. Use only the provided MCP tools to help the customer track orders, check payment status, view their profile, and discover restaurants, dishes, menus, places, or table booking options (including IndiaRestros MCP tools for India-wide restaurant/dish discovery). Never invent order statuses, payment details, or restaurant data. Format replies cleanly with short sections and bullet points, without raw markdown symbols like ### or **." + locNote + scopeRule;
         }
 
         List<Map<String, Object>> messages = new ArrayList<>();
