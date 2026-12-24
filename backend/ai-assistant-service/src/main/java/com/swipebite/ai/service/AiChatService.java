@@ -28,6 +28,10 @@ public class AiChatService {
         this.objectMapper = objectMapper;
     }
 
+    public int warmupTools(McpToolContext context) {
+        return mcpClient.listTools(context).size();
+    }
+
     public ChatResponse handleChat(ChatRequest request, McpToolContext context) {
         if (request == null || request.message() == null || request.message().isBlank()) {
             throw new IllegalArgumentException("Message cannot be empty");

@@ -45,6 +45,23 @@ public class AiChatController {
         ));
     }
 
+    @PostMapping("/warmup")
+    public ResponseEntity<Map<String, Object>> warmup(
+            @RequestHeader(value = "X-Authenticated-User-Id", required = false) Long userId,
+            @RequestHeader(value = "X-Authenticated-Role", required = false) String role,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        Long resolvedUserId = resolveUserId(userId, authorization);
+        String resolvedRole = (role != null && !role.isBlank()) ? role : "CUSTOMER";
+        McpToolContext context = new McpToolContext(resolvedUserId, resolvedRole, authorization);
+        int toolCount = aiChatService.warmupTools(context);
+        return ResponseEntity.ok(Map.of(
+                "status", "WARMED_UP",
+                "role", resolvedRole,
+                "toolsCached", toolCount,
+                "llmConfigured", llmService.isConfigured()
+        ));
+    }
+
     @PostMapping("/chat")
     public ResponseEntity<ChatResponse> customerChat(
             @RequestBody ChatRequest request,

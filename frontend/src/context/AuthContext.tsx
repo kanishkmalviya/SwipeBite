@@ -9,6 +9,7 @@ import {
 import { subscribeUnauthorized } from '../services/api/axiosInstance';
 import { authService } from '../services/authService';
 import { userService } from '../services/userService';
+import { clearWarmupState, triggerLoginWarmup } from '../services/warmupService';
 import type { AuthSession, LoginRequest, RegisterRequest, UserRole } from '../types/auth.types';
 import type { UserResponse } from '../types/user.types';
 import {
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     clearStoredSession();
+    clearWarmupState();
     setSession(null);
     setUserProfile(null);
   }, []);
@@ -102,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     setStoredSession(nextSession);
     setSession(nextSession);
+    triggerLoginWarmup(nextSession);
     return nextSession;
   }, []);
 
