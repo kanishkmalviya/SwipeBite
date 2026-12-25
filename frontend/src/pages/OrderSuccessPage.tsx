@@ -69,9 +69,9 @@ export function OrderSuccessPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-card">
+      <div className="card-3d rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-card">
         <div
-          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-3xl ${
+          className={`success-pop mx-auto flex h-16 w-16 items-center justify-center rounded-3xl shadow-sm ${
             confirmedPaid
               ? 'bg-emerald-50 text-emerald-600'
               : 'bg-amber-50 text-amber-600'

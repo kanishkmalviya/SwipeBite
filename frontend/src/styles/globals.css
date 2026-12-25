@@ -216,6 +216,24 @@
   animation: scooterRide 1.8s ease-in-out infinite;
 }
 
+@keyframes successPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-12deg);
+  }
+  70% {
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.success-pop {
+  animation: successPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Respect user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -163,7 +163,7 @@ export function AdminDashboardPage() {
                         </div>
                         <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-brand-500"
+                            className="h-full rounded-full bg-brand-500 transition-all duration-500"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -255,7 +255,7 @@ function SummaryCard({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
+    <div className="card-3d rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span>
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
