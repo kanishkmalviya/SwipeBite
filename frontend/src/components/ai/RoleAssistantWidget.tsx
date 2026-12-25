@@ -104,7 +104,7 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
     setIsSending(true);
 
     try {
-      const history = nextMessages.slice(-6).map((m) => ({
+      const history = nextMessages.slice(-4).map((m) => ({
         role: m.role,
         content: m.content,
       }));
@@ -153,9 +153,9 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript;
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim();
       if (transcript) {
-        setInput(transcript);
+        setInput((prev) => (prev.trim() ? `${prev.trim()} ${transcript}` : transcript));
       }
     };
     recognition.onerror = () => setIsListening(false);

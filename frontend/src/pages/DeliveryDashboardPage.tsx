@@ -5,6 +5,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { ErrorState } from '../components/common/ErrorState';
 import { Loader } from '../components/common/Loader';
 import { StatusBadge } from '../components/common/StatusBadge';
+import { DeliveryScooterBadge } from '../components/common/MotionPrimitives';
 import { RoleAssistantWidget } from '../components/ai/RoleAssistantWidget';
 import { aiService } from '../services/aiService';
 import { useApp } from '../context/AppContext';
@@ -143,6 +144,9 @@ export function DeliveryDashboardPage() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
+          <div className="mb-2">
+            <DeliveryScooterBadge />
+          </div>
           <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-slate-900 sm:text-3xl">
             <Truck className="h-7 w-7 text-brand-500" />
             Delivery Partner Portal

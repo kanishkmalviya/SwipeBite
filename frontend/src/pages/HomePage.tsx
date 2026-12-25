@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/common/Button';
+import { FloatingFoodAccents } from '../components/common/MotionPrimitives';
 import { getHomePathForRole } from '../components/common/ProtectedRoute';
 import { useAuth } from '../hooks/useAuth';
 
@@ -22,14 +23,15 @@ export function HomePage() {
     <div className="overflow-x-hidden">
       {/* Hero Section */}
       <section className="relative mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:px-8 lg:pb-24">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        <FloatingFoodAccents />
+        <div className="relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700">
               <Sparkles className="h-3.5 w-3.5" />
               Swipe-First Food Discovery
             </div>
 
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+            <h1 className="text-reveal-3d mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
               Stop scrolling menus.{' '}
               <span className="text-brand-500">Swipe your next craving.</span>
             </h1>

@@ -41,7 +41,7 @@ export function Modal({
         onClick={onClose}
       />
       <div
-        className={`relative z-10 w-full ${maxWidthClass} rounded-3xl bg-white p-6 shadow-2xl border border-slate-100`}
+        className={`modal-enter relative z-10 w-full ${maxWidthClass} rounded-3xl bg-white p-6 shadow-2xl border border-slate-100`}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 id="modal-title" className="text-lg font-bold text-slate-900">
