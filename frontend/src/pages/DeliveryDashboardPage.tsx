@@ -35,9 +35,11 @@ export function DeliveryDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
-  const loadDeliveries = useCallback(async () => {
+  const loadDeliveries = useCallback(async (silent = false) => {
     if (!session?.userId) return;
-    setIsLoading(true);
+    if (!silent) {
+      setIsLoading(true);
+    }
     setError(null);
     try {
       const list = await deliveryService.getPartnerDeliveries(session.userId);
@@ -57,16 +59,20 @@ export function DeliveryDashboardPage() {
     void loadDeliveries();
   }, [loadDeliveries]);
 
-  useRealtime('delivery-updated', loadDeliveries);
-  useRealtime('order-ready', loadDeliveries);
-  useRealtime('delivery-available', loadDeliveries);
+  const silentRefresh = useCallback(() => {
+    void loadDeliveries(true);
+  }, [loadDeliveries]);
 
-  // Background polling fallback so delivery partner dashboard stays synced
+  useRealtime('delivery-updated', silentRefresh);
+  useRealtime('order-ready', silentRefresh);
+  useRealtime('delivery-available', silentRefresh);
+
+  // Background polling fallback so delivery partner dashboard stays synced silently
   useEffect(() => {
     if (!session?.userId) return;
     const timer = window.setInterval(() => {
-      void loadDeliveries();
-    }, 15000);
+      void loadDeliveries(true);
+    }, 30000);
     return () => window.clearInterval(timer);
   }, [session?.userId, loadDeliveries]);
 
@@ -149,7 +155,7 @@ export function DeliveryDashboardPage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={loadDeliveries}
+          onClick={() => void loadDeliveries(false)}
           leftIcon={<RefreshCw className="h-4 w-4" />}
         >
           Refresh

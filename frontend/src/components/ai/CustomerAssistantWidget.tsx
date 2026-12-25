@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { MapPin, MapPinOff } from 'lucide-react';
+import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useGeolocationTracking } from '../../hooks/useGeolocationTracking';
 import { aiService } from '../../services/aiService';
@@ -15,6 +16,7 @@ const CUSTOMER_PROMPTS = [
 
 export function CustomerAssistantWidget() {
   const { isAuthenticated, session } = useAuth();
+  const { items, restaurantId, subtotal, totalItems } = useCart();
   const isNearbyActiveRef = useRef(false);
 
   const geo = useGeolocationTracking(isAuthenticated, () => {
@@ -44,9 +46,20 @@ export function CustomerAssistantWidget() {
       return aiService.sendCustomerMessage({
         ...payload,
         location,
+        cart: {
+          restaurantId,
+          itemCount: totalItems,
+          subtotal,
+          items: items.map((i) => ({
+            foodId: i.food.id,
+            foodName: i.food.foodName,
+            price: i.food.price,
+            quantity: i.quantity,
+          })),
+        },
       });
     },
-    [geo.isTracking, geo.latitude, geo.longitude, geo.accuracy]
+    [geo.isTracking, geo.latitude, geo.longitude, geo.accuracy, restaurantId, totalItems, subtotal, items]
   );
 
   if (!isAuthenticated || session?.role !== 'CUSTOMER') {

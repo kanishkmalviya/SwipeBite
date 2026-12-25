@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from 'react';
-import { Bot, Check, Copy, Send, Sparkles, Trash2, X } from 'lucide-react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Bot, Check, Copy, Mic, MicOff, Send, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import { handleApiError } from '../../services/api/apiErrorHandler';
 import type { AiChatMessage, AiChatRequest, AiChatResponse } from '../../types/ai.types';
 
@@ -12,6 +12,17 @@ interface RoleAssistantWidgetProps {
   headerExtra?: React.ReactNode;
   statusBanner?: React.ReactNode;
   onSend: (payload: AiChatRequest) => Promise<AiChatResponse>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
 }
 
 function formatAssistantText(text: string): string {
@@ -34,10 +45,16 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [messages, setMessages] = useState<AiChatMessage[]>([
     { role: 'assistant', content: welcomeMessage },
   ]);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const userScrolledUpRef = useRef(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const headerBg = accentBgClass.split(' ')[0];
 
@@ -52,10 +69,34 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
+  // Smart auto-scroll: scroll to latest message unless user manually scrolled up
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || userScrolledUpRef.current) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [messages, isSending]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    userScrolledUpRef.current = distanceFromBottom > 60;
+  };
+
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || isSending) return;
 
+    userScrolledUpRef.current = false;
     const userMsg: AiChatMessage = { role: 'user', content: trimmed };
     const nextMessages = [...messages, userMsg];
     setMessages(nextMessages);
@@ -87,6 +128,60 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
     }
   };
 
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionLike;
+      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: 'Voice input is not supported in this browser. Please type your message.' },
+      ]);
+      return;
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript;
+      if (transcript) {
+        setInput(transcript);
+      }
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    recognition.start();
+  };
+
+  const toggleSpeak = (content: string, idx: number) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (speakingIdx === idx) {
+      window.speechSynthesis.cancel();
+      setSpeakingIdx(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(formatAssistantText(content));
+    utterance.rate = 1.0;
+    utterance.onend = () => setSpeakingIdx(null);
+    utterance.onerror = () => setSpeakingIdx(null);
+    setSpeakingIdx(idx);
+    window.speechSynthesis.speak(utterance);
+  };
+
   const handleCopy = async (content: string, idx: number) => {
     try {
       await navigator.clipboard.writeText(content);
@@ -98,6 +193,7 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
   };
 
   const handleClear = () => {
+    userScrolledUpRef.current = false;
     setMessages([{ role: 'assistant', content: welcomeMessage }]);
   };
 
@@ -112,20 +208,25 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
           onClick={() => setIsOpen(true)}
           aria-label={`Open ${title}`}
           aria-expanded={isOpen}
-          className={`flex items-center gap-2 rounded-full border border-white/25 px-4 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 max-md:opacity-100 md:opacity-75 md:hover:opacity-100 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-2xl focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2 ${accentBgClass}`}
+          className={`group relative flex items-center gap-2.5 rounded-full border border-white/30 px-4 py-3 text-sm font-bold text-white shadow-xl backdrop-blur-md transition-all duration-200 max-md:opacity-100 md:opacity-80 md:hover:opacity-100 hover:-translate-y-1 hover:scale-[1.04] hover:shadow-2xl focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2 ${accentBgClass}`}
         >
-          <Sparkles className="h-4 w-4 shrink-0" />
+          <span className="relative flex h-5 w-5 items-center justify-center">
+            <span className="absolute inset-0 animate-ping rounded-full bg-white/30 opacity-75" />
+            <Sparkles className="relative h-4 w-4" />
+          </span>
           <span>Ask AI</span>
         </button>
       ) : (
         <div
           role="dialog"
           aria-label={title}
-          className="ai-panel-enter glass-panel flex h-[480px] max-h-[calc(100vh-7rem)] w-[340px] max-w-[calc(100vw-2rem)] sm:w-[380px] flex-col overflow-hidden rounded-3xl border border-slate-200/80 shadow-2xl"
+          className="ai-panel-enter glass-panel flex h-[500px] max-h-[calc(100vh-7rem)] w-[340px] max-w-[calc(100vw-2rem)] sm:w-[390px] flex-col overflow-hidden rounded-3xl border border-slate-200/80 shadow-2xl"
         >
           <div className={`flex items-center justify-between px-4 py-3 text-white ${headerBg}`}>
-            <div className="flex items-center gap-2 min-w-0">
-              <Bot className="h-5 w-5 shrink-0" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 shadow-inner">
+                <Bot className={`h-4 w-4 ${isSending ? 'animate-spin' : ''}`} />
+              </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-extrabold leading-tight">{title}</p>
                 <p className="truncate text-[11px] text-white/85">{subtitle}</p>
@@ -155,7 +256,11 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
 
           {statusBanner}
 
-          <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm">
+          <div
+            ref={scrollRef}
+            onScroll={handleScroll}
+            className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm"
+          >
             {messages.map((msg, idx) => (
               <div
                 key={idx}
@@ -170,31 +275,51 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
                 >
                   {msg.role === 'assistant' ? formatAssistantText(msg.content) : msg.content}
                 </div>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-1 flex items-center gap-2.5">
                   {msg.toolsUsed && msg.toolsUsed.length > 0 && (
                     <span className="text-[10px] text-slate-400">
                       MCP: {msg.toolsUsed.join(', ')}
                     </span>
                   )}
                   {msg.role === 'assistant' && idx > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => void handleCopy(msg.content, idx)}
-                      aria-label="Copy response"
-                      className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-slate-600"
-                    >
-                      {copiedIdx === idx ? (
-                        <>
-                          <Check className="h-3 w-3 text-emerald-500" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(msg.content, idx)}
+                        aria-label="Copy response"
+                        className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-slate-600"
+                      >
+                        {copiedIdx === idx ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-500" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSpeak(msg.content, idx)}
+                        aria-label={speakingIdx === idx ? 'Stop speaking' : 'Listen to response'}
+                        className="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-slate-600"
+                      >
+                        {speakingIdx === idx ? (
+                          <>
+                            <VolumeX className="h-3 w-3 text-rose-500" />
+                            <span>Stop</span>
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="h-3 w-3" />
+                            <span>Listen</span>
+                          </>
+                        )}
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -230,11 +355,24 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
             }}
             className="flex items-center gap-2 border-t border-slate-200 bg-white/90 p-3"
           >
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              aria-label={isListening ? 'Stop listening' : 'Start voice input'}
+              title={isListening ? 'Stop listening' : 'Voice input'}
+              className={`rounded-xl p-2.5 transition ${
+                isListening
+                  ? 'animate-pulse bg-rose-500 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </button>
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything..."
+              placeholder={isListening ? 'Listening...' : 'Ask anything...'}
               className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
             <button

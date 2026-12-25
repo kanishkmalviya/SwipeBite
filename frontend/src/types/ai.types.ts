@@ -12,10 +12,25 @@ export interface AiLocationPayload {
   trackingEnabled: boolean;
 }
 
+export interface AiCartItemPayload {
+  foodId: number;
+  foodName: string;
+  price: number;
+  quantity: number;
+}
+
+export interface AiCartPayload {
+  restaurantId: number | null;
+  itemCount: number;
+  subtotal: number;
+  items: AiCartItemPayload[];
+}
+
 export interface AiChatRequest {
   message: string;
   history: Array<{ role: string; content: string }>;
   location?: AiLocationPayload;
+  cart?: AiCartPayload;
 }
 
 export interface AiChatResponse {

@@ -6,8 +6,22 @@ import java.util.Map;
 public record ChatRequest(
         String message,
         List<Map<String, String>> history,
-        UserLocation location
+        UserLocation location,
+        CartSnapshot cart
 ) {
+    public record CartItemSnapshot(
+            Long foodId,
+            String foodName,
+            Double price,
+            Integer quantity
+    ) {}
+
+    public record CartSnapshot(
+            Long restaurantId,
+            Integer itemCount,
+            Double subtotal,
+            List<CartItemSnapshot> items
+    ) {}
     public record UserLocation(
             Double latitude,
             Double longitude,

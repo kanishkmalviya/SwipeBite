@@ -11,6 +11,7 @@ import { Header } from './Header';
 import { MobileNavigation } from './MobileNavigation';
 import { Sidebar } from './Sidebar';
 import { CustomerAssistantWidget } from '../ai/CustomerAssistantWidget';
+import { LiquidBackground } from '../common/MotionPrimitives';
 
 export function MainLayout({ children }: { children: ReactNode }) {
   const { toasts, dismissToast } = useApp();
@@ -18,11 +19,12 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface-cream">
+    <div className="relative flex min-h-screen flex-col bg-surface-cream">
+      <LiquidBackground />
       <Header />
       <Sidebar />
 
-      <main className="flex-1 pb-20 md:pb-10">
+      <main className="page-transition-3d flex-1 pb-20 md:pb-10">
         {isAuthenticated && (
           <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
             <BackButton />
@@ -43,7 +45,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl"
+            className="toast-enter pointer-events-auto flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl"
           >
             {toast.variant === 'success' ? (
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />

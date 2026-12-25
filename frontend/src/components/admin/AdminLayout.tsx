@@ -116,7 +116,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       )}
 
       {/* Main Content */}
-      <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+      <div className="page-transition-3d min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mb-4 flex items-center justify-between lg:hidden">
           <button
             type="button"
