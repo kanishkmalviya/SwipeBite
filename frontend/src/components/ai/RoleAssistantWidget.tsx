@@ -7,7 +7,7 @@ interface RoleAssistantWidgetProps {
   title: string;
   subtitle: string;
   welcomeMessage: string;
-  quickPrompts: string[];
+  quickPrompts?: string[];
   accentBgClass?: string;
   headerExtra?: React.ReactNode;
   statusBanner?: React.ReactNode;
@@ -36,7 +36,6 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
   title,
   subtitle,
   welcomeMessage,
-  quickPrompts,
   accentBgClass = 'bg-brand-500 hover:bg-brand-600',
   headerExtra,
   statusBanner,

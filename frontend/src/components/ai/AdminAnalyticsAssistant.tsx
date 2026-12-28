@@ -4,13 +4,6 @@ import { aiService } from '../../services/aiService';
 import { handleApiError } from '../../services/api/apiErrorHandler';
 import type { AiChatMessage } from '../../types/ai.types';
 
-const ADMIN_PROMPTS = [
-  'What is our total revenue and collected payments?',
-  'Show order status summary and cancellation rate',
-  'Which restaurants have the most orders?',
-  'Show payment and delivery analytics',
-];
-
 export function AdminAnalyticsAssistant() {
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
