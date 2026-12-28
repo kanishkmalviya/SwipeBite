@@ -310,12 +310,8 @@ public class CustomerMcpTools {
             @Override
             public Object execute(Map<String, Object> args, McpToolContext ctx) {
                 Long customerId = requireCustomerId(ctx);
-                List<Map<String, Object>> swipes = api.getList("/api/swipes/customer/" + customerId, ctx);
-                return swipes.stream()
-                        .filter(s -> {
-                            String dir = String.valueOf(s.getOrDefault("swipeType", s.getOrDefault("direction", ""))).toUpperCase();
-                            return dir.contains("LIKE") || dir.contains("RIGHT");
-                        })
+                List<Map<String, Object>> selected = api.getList("/api/swipes/customer/" + customerId + "/selected", ctx);
+                return selected.stream()
                         .map(s -> {
                             Object foodId = s.get("foodId");
                             if (foodId != null) {
