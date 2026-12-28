@@ -36,13 +36,13 @@ public class NotificationService {
     public NotificationResponse createNotification(
             NotificationRequest request) {
 
-        String dedupKey = request.getUserId() + ":" + request.getType() + ":"
+        String dedupKey = request.getUserId() + ":"
                 + request.getReferenceId() + ":" + request.getTitle();
         long now = System.currentTimeMillis();
         Long prev = recentEventKeys.putIfAbsent(dedupKey, now);
         if (prev != null && (now - prev) < 30_000L) {
             return notificationRepository.findByUserId(request.getUserId()).stream()
-                    .filter(n -> dedupKey.equals(n.getUserId() + ":" + n.getType() + ":"
+                    .filter(n -> dedupKey.equals(n.getUserId() + ":"
                             + n.getReferenceId() + ":" + n.getTitle()))
                     .findFirst()
                     .map(notificationMapper::toResponse)
