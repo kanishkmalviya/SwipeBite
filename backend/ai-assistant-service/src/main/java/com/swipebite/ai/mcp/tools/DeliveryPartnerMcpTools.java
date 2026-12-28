@@ -129,4 +129,41 @@ public class DeliveryPartnerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool updatePartnerDeliveryStatusTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "update_partner_delivery_status",
+                        "Update delivery status (PICKED_UP, OUT_FOR_DELIVERY, DELIVERED, FAILED) for a delivery assigned to the authenticated partner.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "deliveryId", Map.of("type", "integer"),
+                                        "status", Map.of("type", "string")
+                                ),
+                                "required", List.of("deliveryId", "status")
+                        ),
+                        "DELIVERY_PARTNER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long partnerId = requirePartnerId(ctx);
+                Object deliveryId = args.get("deliveryId");
+                String status = String.valueOf(args.getOrDefault("status", "")).trim().toUpperCase();
+                if (deliveryId == null || status.isEmpty()) {
+                    throw new IllegalArgumentException("deliveryId and status are required");
+                }
+                Map<String, Object> delivery = api.getMap("/api/deliveries/" + deliveryId, ctx);
+                if (!String.valueOf(partnerId).equals(String.valueOf(delivery.get("deliveryPartnerId")))) {
+                    throw new SecurityException("You are not authorized to update this delivery");
+                }
+                return api.put("/api/deliveries/" + deliveryId + "/status?status=" + status, null, ctx);
+            }
+        };
+    }
 }

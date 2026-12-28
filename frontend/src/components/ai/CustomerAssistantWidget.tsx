@@ -81,22 +81,11 @@ export function CustomerAssistantWidget() {
     </button>
   );
 
-  const statusBanner =
-    geo.error || geo.isTracking ? (
-      <div
-        className={`border-b px-3 py-1.5 text-[11px] ${
-          geo.error
-            ? 'border-rose-200 bg-rose-50 text-rose-700'
-            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-        }`}
-      >
-        {geo.error
-          ? geo.error
-          : geo.latitude !== null && geo.longitude !== null
-          ? `Live location active (±${Math.round(geo.accuracy ?? 0)}m)`
-          : 'Waiting for GPS location...'}
-      </div>
-    ) : null;
+  const statusBanner = geo.error ? (
+    <div className="border-b border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] text-rose-700">
+      {geo.error}
+    </div>
+  ) : null;
 
   return (
     <RoleAssistantWidget

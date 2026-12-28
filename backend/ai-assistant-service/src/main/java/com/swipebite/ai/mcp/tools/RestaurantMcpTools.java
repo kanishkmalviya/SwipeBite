@@ -167,4 +167,75 @@ public class RestaurantMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool updateRestaurantOrderStatusTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "update_restaurant_order_status",
+                        "Update an order status (e.g. CONFIRMED, PREPARING, READY, CANCELLED) for the authenticated owner's restaurant.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "orderId", Map.of("type", "integer"),
+                                        "status", Map.of("type", "string", "description", "CONFIRMED, PREPARING, READY, or CANCELLED")
+                                ),
+                                "required", List.of("orderId", "status")
+                        ),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Object orderId = args.get("orderId");
+                String status = String.valueOf(args.getOrDefault("status", "")).trim().toUpperCase();
+                if (orderId == null || status.isEmpty()) {
+                    throw new IllegalArgumentException("orderId and status are required");
+                }
+                Map<String, Object> order = api.getMap("/api/orders/" + orderId, ctx);
+                String restId = String.valueOf(order.get("restaurantId"));
+                boolean owns = getOwnedRestaurants(ctx).stream()
+                        .anyMatch(r -> restId.equals(String.valueOf(r.get("id"))));
+                if (!owns) {
+                    throw new SecurityException("You are not authorized to update this order");
+                }
+                return api.put("/api/orders/" + orderId + "/status", Map.of("orderStatus", status), ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool toggleFoodAvailabilityTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "toggle_food_availability",
+                        "Mark a food item available or unavailable for the authenticated owner's restaurant.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "foodId", Map.of("type", "integer"),
+                                        "available", Map.of("type", "boolean")
+                                ),
+                                "required", List.of("foodId", "available")
+                        ),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Object foodId = args.get("foodId");
+                Object available = args.get("available");
+                if (foodId == null || available == null) {
+                    throw new IllegalArgumentException("foodId and available are required");
+                }
+                return api.patch("/api/foods/" + foodId + "/availability?available=" + available, null, ctx);
+            }
+        };
+    }
 }

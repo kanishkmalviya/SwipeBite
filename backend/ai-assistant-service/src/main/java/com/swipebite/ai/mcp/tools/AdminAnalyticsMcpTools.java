@@ -199,4 +199,49 @@ public class AdminAnalyticsMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool searchAdminUsersTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "search_admin_users",
+                        "Search SwipeBite users by name, email, or role (ADMIN only).",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("search", Map.of("type", "string"))
+                        ),
+                        "ADMIN"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                String q = args.get("search") != null ? String.valueOf(args.get("search")).trim() : "";
+                String path = q.isEmpty() ? "/api/admin/users" : "/api/admin/users?search=" + q;
+                return api.getList(path, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getPendingRestaurantsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_pending_restaurants",
+                        "List restaurants awaiting admin approval (status=PENDING).",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "ADMIN"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                return api.getList("/api/admin/restaurants?status=PENDING", ctx);
+            }
+        };
+    }
 }

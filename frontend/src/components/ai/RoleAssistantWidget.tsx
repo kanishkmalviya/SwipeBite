@@ -32,6 +32,59 @@ function formatAssistantText(text: string): string {
     .replace(/^\*\s+/gm, '• ');
 }
 
+function renderInlineBoldAndCode(line: string) {
+  const parts = line.split(/(\*\*.*?\*\*|`.*?`)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={i} className="font-bold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code key={i} className="rounded bg-slate-100 px-1 py-0.5 text-[12px] font-mono text-slate-800">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
+  });
+}
+
+function renderFormattedMessage(text: string) {
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1.5 leading-relaxed">
+      {lines.map((raw, idx) => {
+        const line = raw.trimEnd();
+        if (!line.trim()) {
+          return <div key={idx} className="h-1" />;
+        }
+        if (/^#{1,6}\s+/.test(line)) {
+          const heading = line.replace(/^#{1,6}\s+/, '');
+          return (
+            <p key={idx} className="pt-1 text-[13px] font-extrabold text-slate-900">
+              {renderInlineBoldAndCode(heading)}
+            </p>
+          );
+        }
+        if (/^[-*•]\s+/.test(line)) {
+          const item = line.replace(/^[-*•]\s+/, '');
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+              <span>{renderInlineBoldAndCode(item)}</span>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineBoldAndCode(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 export const RoleAssistantWidget = memo(function RoleAssistantWidget({
   title,
   subtitle,
@@ -266,13 +319,13 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
                 className={`group flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 whitespace-pre-wrap shadow-sm ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-sm ${
                     msg.role === 'user'
-                      ? `${headerBg} text-white`
+                      ? `${headerBg} whitespace-pre-wrap text-white`
                       : 'border border-slate-200/70 bg-white text-slate-800'
                   }`}
                 >
-                  {msg.role === 'assistant' ? formatAssistantText(msg.content) : msg.content}
+                  {msg.role === 'assistant' ? renderFormattedMessage(msg.content) : msg.content}
                 </div>
                 <div className="mt-1 flex items-center gap-2.5">
                   {msg.toolsUsed && msg.toolsUsed.length > 0 && (

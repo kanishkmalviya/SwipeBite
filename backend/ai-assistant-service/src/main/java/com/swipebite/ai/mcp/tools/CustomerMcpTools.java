@@ -326,4 +326,34 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool cancelOrderTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "cancel_order",
+                        "Cancel an eligible order belonging to the authenticated customer.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("orderId", Map.of("type", "integer", "description", "Order ID to cancel")),
+                                "required", List.of("orderId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Long orderId = parseOrderId(args);
+                Map<String, Object> order = api.getMap("/api/orders/" + orderId, ctx);
+                if (!String.valueOf(customerId).equals(String.valueOf(order.get("customerId")))) {
+                    throw new SecurityException("You are not authorized to cancel this order");
+                }
+                return api.put("/api/orders/" + orderId + "/cancel", null, ctx);
+            }
+        };
+    }
 }

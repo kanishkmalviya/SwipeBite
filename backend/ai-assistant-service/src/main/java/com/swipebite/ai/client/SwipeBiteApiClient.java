@@ -8,6 +8,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -42,6 +43,30 @@ public class SwipeBiteApiClient {
                 gatewayUrl + path,
                 HttpMethod.GET,
                 new HttpEntity<>(buildHeaders(context)),
+                new ParameterizedTypeReference<>() {}
+        );
+        return resp.getBody() != null ? resp.getBody() : Map.of();
+    }
+
+    public Map<String, Object> put(String path, Object body, McpToolContext context) {
+        HttpHeaders headers = buildHeaders(context);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<Map<String, Object>> resp = restTemplate.exchange(
+                gatewayUrl + path,
+                HttpMethod.PUT,
+                new HttpEntity<>(body, headers),
+                new ParameterizedTypeReference<>() {}
+        );
+        return resp.getBody() != null ? resp.getBody() : Map.of();
+    }
+
+    public Map<String, Object> patch(String path, Object body, McpToolContext context) {
+        HttpHeaders headers = buildHeaders(context);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<Map<String, Object>> resp = restTemplate.exchange(
+                gatewayUrl + path,
+                HttpMethod.PATCH,
+                new HttpEntity<>(body, headers),
                 new ParameterizedTypeReference<>() {}
         );
         return resp.getBody() != null ? resp.getBody() : Map.of();
