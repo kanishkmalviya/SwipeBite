@@ -2,6 +2,8 @@
 package com.swipebite.notification.service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final NotificationMapper notificationMapper;
     private final NotificationEventPublisher eventPublisher;
+    private final Map<String, Long> recentEventKeys = new ConcurrentHashMap<>();
 
     public NotificationService(
             NotificationRepository notificationRepository,
@@ -32,6 +35,20 @@ public class NotificationService {
 
     public NotificationResponse createNotification(
             NotificationRequest request) {
+
+        String dedupKey = request.getUserId() + ":" + request.getType() + ":"
+                + request.getReferenceId() + ":" + request.getTitle();
+        long now = System.currentTimeMillis();
+        Long prev = recentEventKeys.putIfAbsent(dedupKey, now);
+        if (prev != null && (now - prev) < 30_000L) {
+            return notificationRepository.findByUserId(request.getUserId()).stream()
+                    .filter(n -> dedupKey.equals(n.getUserId() + ":" + n.getType() + ":"
+                            + n.getReferenceId() + ":" + n.getTitle()))
+                    .findFirst()
+                    .map(notificationMapper::toResponse)
+                    .orElse(null);
+        }
+        recentEventKeys.put(dedupKey, now);
 
         UserNotification notification =
                 notificationMapper.toEntity(request);
