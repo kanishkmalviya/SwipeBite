@@ -4,44 +4,21 @@ import { axiosInstance } from './api/axiosInstance';
 
 const warmedSessions = new Set<string>();
 
-function buildWarmupTasks(session: AuthSession): Array<Promise<unknown>> {
+function buildAllServiceWarmupTasks(session: AuthSession): Array<Promise<unknown>> {
   const opts = { timeout: 25_000 };
-  const role = session.role;
 
-  if (role === 'CUSTOMER') {
-    return [
-      axiosInstance.get(API_ENDPOINTS.RESTAURANTS.BASE, opts),
-      axiosInstance.get(API_ENDPOINTS.FOODS.BASE, opts),
-      axiosInstance.get(API_ENDPOINTS.ORDERS.BY_CUSTOMER(session.userId), opts),
-      axiosInstance.get(API_ENDPOINTS.NOTIFICATIONS.BY_USER(session.userId), opts),
-      axiosInstance.post('/api/ai/warmup', {}, opts),
-    ];
-  }
-
-  if (role === 'RESTAURANT') {
-    return [
-      axiosInstance.get(API_ENDPOINTS.RESTAURANTS.BASE, opts),
-      axiosInstance.get(API_ENDPOINTS.FOODS.BASE, opts),
-      axiosInstance.post('/api/ai/warmup', {}, opts),
-    ];
-  }
-
-  if (role === 'DELIVERY_PARTNER') {
-    return [
-      axiosInstance.get(API_ENDPOINTS.DELIVERIES.BY_PARTNER(session.userId), opts),
-      axiosInstance.post('/api/ai/warmup', {}, opts),
-    ];
-  }
-
-  if (role === 'ADMIN') {
-    return [
-      axiosInstance.get(API_ENDPOINTS.ADMIN.ORDERS, opts),
-      axiosInstance.get(API_ENDPOINTS.ADMIN.RESTAURANTS, opts),
-      axiosInstance.post('/api/ai/warmup', {}, opts),
-    ];
-  }
-
-  return [axiosInstance.post('/api/ai/warmup', {}, opts)];
+  // Parallel warm-up across all microservices immediately after login (non-blocking)
+  return [
+    axiosInstance.get(API_ENDPOINTS.USERS.BY_ID(session.userId), opts),
+    axiosInstance.get(API_ENDPOINTS.RESTAURANTS.BASE, opts),
+    axiosInstance.get(API_ENDPOINTS.FOODS.BASE, opts),
+    axiosInstance.get(API_ENDPOINTS.SWIPES.BY_CUSTOMER(session.userId), opts),
+    axiosInstance.get(API_ENDPOINTS.ORDERS.BY_CUSTOMER(session.userId), opts),
+    axiosInstance.get(API_ENDPOINTS.PAYMENTS.BY_CUSTOMER(session.userId), opts),
+    axiosInstance.get(API_ENDPOINTS.DELIVERIES.BY_CUSTOMER(session.userId), opts),
+    axiosInstance.get(API_ENDPOINTS.NOTIFICATIONS.BY_USER(session.userId), opts),
+    axiosInstance.post('/api/ai/warmup', {}, opts),
+  ];
 }
 
 export function triggerLoginWarmup(session: AuthSession): void {
@@ -51,7 +28,7 @@ export function triggerLoginWarmup(session: AuthSession): void {
   }
   warmedSessions.add(key);
 
-  const tasks = buildWarmupTasks(session);
+  const tasks = buildAllServiceWarmupTasks(session);
   void Promise.allSettled(tasks);
 }
 
