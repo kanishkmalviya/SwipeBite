@@ -106,20 +106,6 @@ export function AdminAnalyticsAssistant() {
         )}
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1.5">
-        {ADMIN_PROMPTS.map((q) => (
-          <button
-            key={q}
-            type="button"
-            disabled={isSending}
-            onClick={() => void sendMessage(q)}
-            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600"
-          >
-            {q}
-          </button>
-        ))}
-      </div>
-
       <form
         onSubmit={(e) => {
           e.preventDefault();

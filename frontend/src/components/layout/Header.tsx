@@ -59,6 +59,27 @@ export function Header() {
     void loadUnread();
   }, [loadUnread, location.pathname]);
 
+  // Silent real-time notification sync fallback every 15s (works even if SSE reconnects)
+  useEffect(() => {
+    if (!isAuthenticated || !session) return;
+    const timer = window.setInterval(() => {
+      void notificationService
+        .getUnreadNotifications(session.userId)
+        .then((unread) => {
+          setUnreadCount((prev) => {
+            if (unread.length > prev && unread[0]) {
+              showToast(unread[0].title || 'New Notification', 'info', unread[0].message);
+            }
+            return unread.length;
+          });
+        })
+        .catch(() => {
+          // Ignore transient network errors
+        });
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [isAuthenticated, session, showToast]);
+
   useEffect(() => {
     const handleNotificationsUpdated = (event: Event) => {
       const customEvent = event as CustomEvent<{ unreadCount?: number } | undefined>;

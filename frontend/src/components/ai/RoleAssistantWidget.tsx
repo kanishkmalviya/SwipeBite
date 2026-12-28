@@ -334,20 +334,6 @@ export const RoleAssistantWidget = memo(function RoleAssistantWidget({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3 py-2">
-            {quickPrompts.map((q) => (
-              <button
-                key={q}
-                type="button"
-                disabled={isSending}
-                onClick={() => void sendMessage(q)}
-                className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-brand-300 hover:text-brand-600 disabled:opacity-50"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-
           <form
             onSubmit={(e) => {
               e.preventDefault();
