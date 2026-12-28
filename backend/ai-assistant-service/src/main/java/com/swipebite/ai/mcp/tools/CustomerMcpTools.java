@@ -293,4 +293,41 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool getMyFavoritesTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_my_favorites",
+                        "Get the authenticated customer's liked/favorite food items with item details.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                List<Map<String, Object>> swipes = api.getList("/api/swipes/customer/" + customerId, ctx);
+                return swipes.stream()
+                        .filter(s -> {
+                            String dir = String.valueOf(s.getOrDefault("swipeType", s.getOrDefault("direction", ""))).toUpperCase();
+                            return dir.contains("LIKE") || dir.contains("RIGHT");
+                        })
+                        .map(s -> {
+                            Object foodId = s.get("foodId");
+                            if (foodId != null) {
+                                try {
+                                    return api.getMap("/api/foods/" + foodId, ctx);
+                                } catch (Exception ignored) {
+                                }
+                            }
+                            return s;
+                        })
+                        .toList();
+            }
+        };
+    }
 }
