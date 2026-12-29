@@ -624,4 +624,51 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool addToCartTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "add_to_cart",
+                        "Add a food item to the authenticated customer's cart.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "foodId", Map.of("type", "integer", "description", "Food item ID to add"),
+                                        "foodName", Map.of("type", "string", "description", "Food item name"),
+                                        "quantity", Map.of("type", "integer", "description", "Quantity to add (default 1)")
+                                ),
+                                "required", List.of("foodId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                requireCustomerId(ctx);
+                Long foodId = Long.valueOf(String.valueOf(args.get("foodId")));
+                int quantity = args.get("quantity") != null ? Integer.parseInt(String.valueOf(args.get("quantity"))) : 1;
+                if (quantity < 1) {
+                    quantity = 1;
+                }
+                Map<String, Object> food = api.getMap("/api/foods/" + foodId, ctx);
+                String foodName = args.get("foodName") != null
+                        ? String.valueOf(args.get("foodName"))
+                        : String.valueOf(food.getOrDefault("foodName", "Item #" + foodId));
+                return Map.of(
+                        "cartAction", Map.of(
+                                "action", "ADD_ITEM",
+                                "foodId", foodId,
+                                "foodName", foodName,
+                                "quantity", quantity
+                        ),
+                        "food", food,
+                        "status", "ADDED"
+                );
+            }
+        };
+    }
 }

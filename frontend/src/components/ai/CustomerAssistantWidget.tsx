@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useGeolocationTracking } from '../../hooks/useGeolocationTracking';
 import { aiService } from '../../services/aiService';
+import { foodService } from '../../services/foodService';
 import type { AiChatRequest } from '../../types/ai.types';
 import { RoleAssistantWidget } from './RoleAssistantWidget';
 
@@ -16,7 +17,7 @@ const CUSTOMER_PROMPTS = [
 
 export function CustomerAssistantWidget() {
   const { isAuthenticated, session } = useAuth();
-  const { items, restaurantId, subtotal, totalItems, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { items, restaurantId, subtotal, totalItems, addToCart, updateQuantity, removeFromCart, clearCart } = useCart();
   const isNearbyActiveRef = useRef(false);
 
   const geo = useGeolocationTracking(isAuthenticated, () => {
@@ -60,7 +61,14 @@ export function CustomerAssistantWidget() {
       });
 
       if (res.cartAction) {
-        if (res.cartAction.action === 'UPDATE_QUANTITY' && res.cartAction.foodId && res.cartAction.quantity) {
+        if (res.cartAction.action === 'ADD_ITEM' && res.cartAction.foodId) {
+          try {
+            const food = await foodService.getFoodById(res.cartAction.foodId);
+            addToCart(food, res.cartAction.quantity ?? 1);
+          } catch {
+            // Ignore if food item could not be loaded
+          }
+        } else if (res.cartAction.action === 'UPDATE_QUANTITY' && res.cartAction.foodId && res.cartAction.quantity) {
           updateQuantity(res.cartAction.foodId, res.cartAction.quantity);
         } else if (res.cartAction.action === 'REMOVE_ITEM' && res.cartAction.foodId) {
           removeFromCart(res.cartAction.foodId);
@@ -80,6 +88,7 @@ export function CustomerAssistantWidget() {
       totalItems,
       subtotal,
       items,
+      addToCart,
       updateQuantity,
       removeFromCart,
       clearCart,

@@ -34,7 +34,7 @@ export interface AiChatRequest {
 }
 
 export interface AiCartAction {
-  action: 'UPDATE_QUANTITY' | 'REMOVE_ITEM' | 'CLEAR_CART';
+  action: 'ADD_ITEM' | 'UPDATE_QUANTITY' | 'REMOVE_ITEM' | 'CLEAR_CART';
   foodId?: number;
   foodName?: string;
   quantity?: number;
