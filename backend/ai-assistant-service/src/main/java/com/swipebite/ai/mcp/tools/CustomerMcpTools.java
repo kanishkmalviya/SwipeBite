@@ -460,4 +460,75 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool getMyAddressesTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_my_addresses",
+                        "Get all saved delivery addresses for the authenticated customer.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                return api.getList("/api/users/" + customerId + "/addresses", ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool getMyNotificationsTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "get_my_notifications",
+                        "Get recent notifications for the authenticated customer.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                return api.getList("/api/notifications/user/" + customerId, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool markNotificationReadTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "mark_notification_read",
+                        "Mark a specific notification as read for the authenticated customer.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("notificationId", Map.of("type", "integer")),
+                                "required", List.of("notificationId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                requireCustomerId(ctx);
+                Object id = args.get("notificationId");
+                if (id == null) {
+                    throw new IllegalArgumentException("notificationId is required");
+                }
+                return api.put("/api/notifications/" + id + "/read", null, ctx);
+            }
+        };
+    }
 }

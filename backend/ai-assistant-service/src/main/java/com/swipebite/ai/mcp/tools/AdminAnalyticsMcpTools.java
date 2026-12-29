@@ -244,4 +244,68 @@ public class AdminAnalyticsMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool updateRestaurantStatusTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "update_restaurant_status",
+                        "Approve, reject, or suspend a restaurant (ADMIN only). Ask for confirmation before executing.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "restaurantId", Map.of("type", "integer"),
+                                        "status", Map.of("type", "string", "description", "APPROVED, REJECTED, or SUSPENDED")
+                                ),
+                                "required", List.of("restaurantId", "status")
+                        ),
+                        "ADMIN"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Object id = args.get("restaurantId");
+                String status = String.valueOf(args.getOrDefault("status", "")).trim().toUpperCase();
+                if (id == null || status.isEmpty()) {
+                    throw new IllegalArgumentException("restaurantId and status are required");
+                }
+                return api.patch("/api/admin/restaurants/" + id + "/status", Map.of("status", status), ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool updateUserStatusTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "update_user_status",
+                        "Activate or block a user account (ADMIN only). Ask for confirmation before executing.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "userId", Map.of("type", "integer"),
+                                        "status", Map.of("type", "string", "description", "ACTIVE or BLOCKED")
+                                ),
+                                "required", List.of("userId", "status")
+                        ),
+                        "ADMIN"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Object id = args.get("userId");
+                String status = String.valueOf(args.getOrDefault("status", "")).trim().toUpperCase();
+                if (id == null || status.isEmpty()) {
+                    throw new IllegalArgumentException("userId and status are required");
+                }
+                return api.patch("/api/admin/users/" + id + "/status", Map.of("status", status), ctx);
+            }
+        };
+    }
 }

@@ -72,6 +72,27 @@ public class SwipeBiteApiClient {
         return resp.getBody() != null ? resp.getBody() : Map.of();
     }
 
+    public Map<String, Object> post(String path, Object body, McpToolContext context) {
+        HttpHeaders headers = buildHeaders(context);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<Map<String, Object>> resp = restTemplate.exchange(
+                gatewayUrl + path,
+                HttpMethod.POST,
+                new HttpEntity<>(body, headers),
+                new ParameterizedTypeReference<>() {}
+        );
+        return resp.getBody() != null ? resp.getBody() : Map.of();
+    }
+
+    public void delete(String path, McpToolContext context) {
+        restTemplate.exchange(
+                gatewayUrl + path,
+                HttpMethod.DELETE,
+                new HttpEntity<>(buildHeaders(context)),
+                Void.class
+        );
+    }
+
     private HttpHeaders buildHeaders(McpToolContext context) {
         HttpHeaders headers = new HttpHeaders();
         if (context != null && context.authorizationHeader() != null && !context.authorizationHeader().isBlank()) {

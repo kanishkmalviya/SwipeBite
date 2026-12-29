@@ -238,4 +238,70 @@ public class RestaurantMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool addFoodItemTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "add_food_item",
+                        "Add a new food item to the authenticated owner's restaurant menu.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "restaurantId", Map.of("type", "integer"),
+                                        "foodName", Map.of("type", "string"),
+                                        "price", Map.of("type", "number"),
+                                        "category", Map.of("type", "string"),
+                                        "vegetarian", Map.of("type", "boolean"),
+                                        "description", Map.of("type", "string")
+                                ),
+                                "required", List.of("restaurantId", "foodName", "price")
+                        ),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                String restId = String.valueOf(args.get("restaurantId"));
+                boolean owns = getOwnedRestaurants(ctx).stream()
+                        .anyMatch(r -> restId.equals(String.valueOf(r.get("id"))));
+                if (!owns) {
+                    throw new SecurityException("You are not authorized to add items to this restaurant");
+                }
+                return api.post("/api/foods", args, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool deleteFoodItemTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "delete_food_item",
+                        "Delete a food item from the authenticated owner's restaurant menu.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of("foodId", Map.of("type", "integer")),
+                                "required", List.of("foodId")
+                        ),
+                        "RESTAURANT"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Object foodId = args.get("foodId");
+                if (foodId == null) {
+                    throw new IllegalArgumentException("foodId is required");
+                }
+                api.delete("/api/foods/" + foodId, ctx);
+                return Map.of("status", "DELETED", "foodId", foodId);
+            }
+        };
+    }
 }
