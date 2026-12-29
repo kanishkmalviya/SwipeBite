@@ -671,4 +671,85 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool removeFromFavoritesTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "remove_from_favorites",
+                        "Remove a food item from the authenticated customer's favorites.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "foodId", Map.of("type", "integer", "description", "Food item ID to remove from favorites")
+                                ),
+                                "required", List.of("foodId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                String foodId = String.valueOf(args.get("foodId"));
+                List<Map<String, Object>> selected = api.getList("/api/swipes/customer/" + customerId + "/selected", ctx);
+                Map<String, Object> match = selected.stream()
+                        .filter(s -> foodId.equals(String.valueOf(s.get("foodId"))))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("Food item #" + foodId + " is not in favorites"));
+                Object swipeId = match.get("id");
+                api.delete("/api/swipes/" + swipeId, ctx);
+                return Map.of("status", "REMOVED", "foodId", foodId, "swipeId", swipeId);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool placeOrderTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "place_order",
+                        "Place a new food order for the authenticated customer. Always confirm restaurant, items, and deliveryAddress with the user first.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "restaurantId", Map.of("type", "integer", "description", "Restaurant ID"),
+                                        "deliveryAddress", Map.of("type", "string", "description", "Full delivery address"),
+                                        "items", Map.of(
+                                                "type", "array",
+                                                "description", "List of items with foodId and quantity",
+                                                "items", Map.of(
+                                                        "type", "object",
+                                                        "properties", Map.of(
+                                                                "foodId", Map.of("type", "integer"),
+                                                                "quantity", Map.of("type", "integer")
+                                                        ),
+                                                        "required", List.of("foodId", "quantity")
+                                                )
+                                        )
+                                ),
+                                "required", List.of("restaurantId", "deliveryAddress", "items")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Map<String, Object> orderRequest = Map.of(
+                        "customerId", customerId,
+                        "restaurantId", Long.valueOf(String.valueOf(args.get("restaurantId"))),
+                        "deliveryAddress", String.valueOf(args.get("deliveryAddress")),
+                        "items", args.get("items")
+                );
+                return api.post("/api/orders", orderRequest, ctx);
+            }
+        };
+    }
 }
