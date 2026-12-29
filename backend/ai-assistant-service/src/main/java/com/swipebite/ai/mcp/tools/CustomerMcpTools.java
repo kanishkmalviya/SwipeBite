@@ -531,4 +531,97 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool addToFavoritesTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "add_to_favorites",
+                        "Add a food item to the authenticated customer's favorites (right swipe).",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "foodId", Map.of("type", "integer", "description", "Food item ID to add to favorites")
+                                ),
+                                "required", List.of("foodId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                Object foodId = args.get("foodId");
+                if (foodId == null) {
+                    throw new IllegalArgumentException("foodId is required");
+                }
+                return api.post("/api/swipes", Map.of(
+                        "customerId", customerId,
+                        "foodId", Long.valueOf(String.valueOf(foodId)),
+                        "action", "RIGHT"
+                ), ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool addAddressTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "add_address",
+                        "Add a new delivery address for the authenticated customer.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "street", Map.of("type", "string"),
+                                        "city", Map.of("type", "string"),
+                                        "state", Map.of("type", "string"),
+                                        "zipCode", Map.of("type", "string"),
+                                        "country", Map.of("type", "string")
+                                ),
+                                "required", List.of("street", "city", "state", "zipCode")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                return api.post("/api/users/" + customerId + "/addresses", args, ctx);
+            }
+        };
+    }
+
+    @Bean
+    public McpTool updateProfileTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "update_profile",
+                        "Update the authenticated customer's profile information (name, phone, etc.).",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "name", Map.of("type", "string"),
+                                        "phone", Map.of("type", "string")
+                                )
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                Long customerId = requireCustomerId(ctx);
+                return api.put("/api/users/" + customerId, args, ctx);
+            }
+        };
+    }
 }
