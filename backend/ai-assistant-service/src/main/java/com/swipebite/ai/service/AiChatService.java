@@ -49,7 +49,7 @@ public class AiChatService {
                     false);
         }
 
-        String scopeRule = " STRICT DOMAIN RULE: Only answer questions related to SwipeBite, orders, payments, deliveries, restaurants, food/menus, IndiaRestros discovery, or the user's live location food search. If the user asks anything unrelated (e.g. history, politics, general knowledge, coding, celebrities), politely decline and say: 'I can only help with SwipeBite orders, payments, deliveries, restaurants, and food discovery.'";
+        String scopeRule = " STRICT DOMAIN RULE: Only answer questions related to SwipeBite, cart items/quantities, orders, payments, deliveries, restaurants, food/menus, IndiaRestros discovery, or the user's live location food search. If the user asks anything unrelated (e.g. history, politics, general knowledge, coding, celebrities), politely decline and say: 'I can only help with SwipeBite cart, orders, payments, deliveries, restaurants, and food discovery.'";
         String systemPrompt;
         if (context.isAdmin()) {
             systemPrompt = "You are SwipeBite Admin Analytics AI. Use only the provided MCP tools to answer business, revenue, order, payment, restaurant, and delivery questions. Never invent numbers or percentages. Always state the timezone when reporting metrics."
