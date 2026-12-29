@@ -49,7 +49,8 @@ public class AiChatService {
                     false);
         }
 
-        String capabilityRule = " Use the dynamically provided MCP tools to fulfill the user's request. If a requested action is not supported by any available tool, clearly explain the limitation instead of pretending to perform it.";
+        String domainRule = " STRICT DOMAIN RULE: Only answer questions and execute actions related to SwipeBite (cart, items, quantities, orders, payments, deliveries, restaurants, food/menus, favorites, profile, analytics, users, and IndiaRestros discovery). Reject unrelated general knowledge, history, politics, coding, entertainment, or personal advice by saying: 'I can only help with SwipeBite food ordering, cart, orders, payments, deliveries, and restaurant management.'";
+        String capabilityRule = " Execute the provided MCP tools directly for supported actions instead of telling the user how to do it manually. If a requested action is not supported by any available tool, clearly explain the limitation." + domainRule;
         String systemPrompt;
         if (context.isAdmin()) {
             systemPrompt = "You are SwipeBite Admin Analytics AI. Use the provided MCP tools to answer business, revenue, order, payment, restaurant, user, and delivery questions and perform authorized admin actions. Never invent numbers or percentages. Always state the timezone when reporting metrics."
@@ -93,6 +94,7 @@ public class AiChatService {
 
         List<String> toolsUsed = new ArrayList<>();
         Object lastToolData = null;
+        Map<String, Object> cartAction = null;
 
         for (int step = 0; step < 4; step++) {
             JsonNode completion = llmService.chatCompletion(messages, availableTools);
@@ -101,7 +103,7 @@ public class AiChatService {
 
             if (!toolCalls.isArray() || toolCalls.isEmpty()) {
                 String content = choiceMessage.path("content").asText("I could not generate a response.");
-                return new ChatResponse(content, toolsUsed, lastToolData, true);
+                return new ChatResponse(content, toolsUsed, lastToolData, true, cartAction);
             }
 
             Map<String, Object> assistantMsg = new LinkedHashMap<>();
@@ -131,6 +133,11 @@ public class AiChatService {
                     toolResult = mcpClient.callTool(toolName, args, context);
                     toolsUsed.add(toolName);
                     lastToolData = toolResult;
+                    if (toolResult instanceof Map<?, ?> m && m.get("cartAction") instanceof Map<?, ?> ca) {
+                        @SuppressWarnings("unchecked")
+                        Map<String, Object> cast = (Map<String, Object>) ca;
+                        cartAction = cast;
+                    }
                 } catch (Exception e) {
                     toolResult = Map.of("error", e.getMessage());
                 }

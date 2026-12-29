@@ -16,7 +16,7 @@ const CUSTOMER_PROMPTS = [
 
 export function CustomerAssistantWidget() {
   const { isAuthenticated, session } = useAuth();
-  const { items, restaurantId, subtotal, totalItems } = useCart();
+  const { items, restaurantId, subtotal, totalItems, updateQuantity, removeFromCart, clearCart } = useCart();
   const isNearbyActiveRef = useRef(false);
 
   const geo = useGeolocationTracking(isAuthenticated, () => {
@@ -27,7 +27,7 @@ export function CustomerAssistantWidget() {
   });
 
   const handleSend = useCallback(
-    (payload: AiChatRequest) => {
+    async (payload: AiChatRequest) => {
       const lower = payload.message.toLowerCase();
       if (lower.includes('nearby') || lower.includes('near me') || lower.includes('restaurant') || lower.includes('dish')) {
         isNearbyActiveRef.current = true;
@@ -43,7 +43,7 @@ export function CustomerAssistantWidget() {
             }
           : undefined;
 
-      return aiService.sendCustomerMessage({
+      const res = await aiService.sendCustomerMessage({
         ...payload,
         location,
         cart: {
@@ -58,8 +58,32 @@ export function CustomerAssistantWidget() {
           })),
         },
       });
+
+      if (res.cartAction) {
+        if (res.cartAction.action === 'UPDATE_QUANTITY' && res.cartAction.foodId && res.cartAction.quantity) {
+          updateQuantity(res.cartAction.foodId, res.cartAction.quantity);
+        } else if (res.cartAction.action === 'REMOVE_ITEM' && res.cartAction.foodId) {
+          removeFromCart(res.cartAction.foodId);
+        } else if (res.cartAction.action === 'CLEAR_CART') {
+          clearCart();
+        }
+      }
+
+      return res;
     },
-    [geo.isTracking, geo.latitude, geo.longitude, geo.accuracy, restaurantId, totalItems, subtotal, items]
+    [
+      geo.isTracking,
+      geo.latitude,
+      geo.longitude,
+      geo.accuracy,
+      restaurantId,
+      totalItems,
+      subtotal,
+      items,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+    ]
   );
 
   if (!isAuthenticated || session?.role !== 'CUSTOMER') {

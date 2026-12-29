@@ -356,4 +356,108 @@ public class CustomerMcpTools {
             }
         };
     }
+
+    @Bean
+    public McpTool updateCartItemTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "update_cart_item",
+                        "Set or update the quantity of a food item in the customer's cart.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "foodId", Map.of("type", "integer", "description", "Food item ID"),
+                                        "foodName", Map.of("type", "string", "description", "Food item name"),
+                                        "quantity", Map.of("type", "integer", "description", "New quantity (1 or more)")
+                                ),
+                                "required", List.of("foodId", "quantity")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                requireCustomerId(ctx);
+                Long foodId = Long.valueOf(String.valueOf(args.get("foodId")));
+                int quantity = Integer.parseInt(String.valueOf(args.get("quantity")));
+                if (quantity < 1) {
+                    throw new IllegalArgumentException("Quantity must be at least 1. Use remove_from_cart to remove.");
+                }
+                String foodName = args.get("foodName") != null ? String.valueOf(args.get("foodName")) : "Item #" + foodId;
+                return Map.of(
+                        "cartAction", Map.of(
+                                "action", "UPDATE_QUANTITY",
+                                "foodId", foodId,
+                                "foodName", foodName,
+                                "quantity", quantity
+                        ),
+                        "status", "UPDATED"
+                );
+            }
+        };
+    }
+
+    @Bean
+    public McpTool removeFromCartTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "remove_from_cart",
+                        "Remove a food item from the customer's cart.",
+                        Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "foodId", Map.of("type", "integer", "description", "Food item ID to remove"),
+                                        "foodName", Map.of("type", "string")
+                                ),
+                                "required", List.of("foodId")
+                        ),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                requireCustomerId(ctx);
+                Long foodId = Long.valueOf(String.valueOf(args.get("foodId")));
+                String foodName = args.get("foodName") != null ? String.valueOf(args.get("foodName")) : "Item #" + foodId;
+                return Map.of(
+                        "cartAction", Map.of(
+                                "action", "REMOVE_ITEM",
+                                "foodId", foodId,
+                                "foodName", foodName
+                        ),
+                        "status", "REMOVED"
+                );
+            }
+        };
+    }
+
+    @Bean
+    public McpTool clearCartTool() {
+        return new McpTool() {
+            @Override
+            public McpToolDefinition definition() {
+                return new McpToolDefinition(
+                        "clear_cart",
+                        "Clear all items from the customer's cart.",
+                        Map.of("type", "object", "properties", Map.of()),
+                        "CUSTOMER"
+                );
+            }
+
+            @Override
+            public Object execute(Map<String, Object> args, McpToolContext ctx) {
+                requireCustomerId(ctx);
+                return Map.of(
+                        "cartAction", Map.of("action", "CLEAR_CART"),
+                        "status", "CLEARED"
+                );
+            }
+        };
+    }
 }

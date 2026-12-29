@@ -33,9 +33,17 @@ export interface AiChatRequest {
   cart?: AiCartPayload;
 }
 
+export interface AiCartAction {
+  action: 'UPDATE_QUANTITY' | 'REMOVE_ITEM' | 'CLEAR_CART';
+  foodId?: number;
+  foodName?: string;
+  quantity?: number;
+}
+
 export interface AiChatResponse {
   reply: string;
   toolsUsed: string[];
   data: unknown;
   llmConfigured: boolean;
+  cartAction?: AiCartAction | null;
 }
