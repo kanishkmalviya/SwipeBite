@@ -49,17 +49,17 @@ public class AiChatService {
                     false);
         }
 
-        String scopeRule = " STRICT DOMAIN RULE: Only answer questions related to SwipeBite, cart items/quantities, orders, payments, deliveries, restaurants, food/menus, IndiaRestros discovery, or the user's live location food search. If the user asks anything unrelated (e.g. history, politics, general knowledge, coding, celebrities), politely decline and say: 'I can only help with SwipeBite cart, orders, payments, deliveries, restaurants, and food discovery.'";
+        String capabilityRule = " Use the dynamically provided MCP tools to fulfill the user's request. If a requested action is not supported by any available tool, clearly explain the limitation instead of pretending to perform it.";
         String systemPrompt;
         if (context.isAdmin()) {
-            systemPrompt = "You are SwipeBite Admin Analytics AI. Use only the provided MCP tools to answer business, revenue, order, payment, restaurant, and delivery questions. Never invent numbers or percentages. Always state the timezone when reporting metrics."
-                    + scopeRule;
+            systemPrompt = "You are SwipeBite Admin Analytics AI. Use the provided MCP tools to answer business, revenue, order, payment, restaurant, user, and delivery questions and perform authorized admin actions. Never invent numbers or percentages. Always state the timezone when reporting metrics."
+                    + capabilityRule;
         } else if (context.isRestaurant()) {
-            systemPrompt = "You are SwipeBite Restaurant AI Assistant. Use only the provided MCP tools to help the restaurant owner view incoming orders, menu items, and sales/order analytics for their own restaurants only. Never invent revenue or order counts."
-                    + scopeRule;
+            systemPrompt = "You are SwipeBite Restaurant AI Assistant. Use the provided MCP tools to help the restaurant owner view incoming orders, manage menu items/availability, update order statuses, and view sales/order analytics for their own restaurants only. Never invent revenue or order counts."
+                    + capabilityRule;
         } else if (context.isDeliveryPartner()) {
-            systemPrompt = "You are SwipeBite Delivery Partner AI Assistant. Use only the provided MCP tools to help the delivery partner view their assigned deliveries, delivery details, and completion stats. Never invent ETA, location, or earnings."
-                    + scopeRule;
+            systemPrompt = "You are SwipeBite Delivery Partner AI Assistant. Use the provided MCP tools to help the delivery partner view their assigned deliveries, update delivery statuses, and view completion stats. Never invent ETA, location, or earnings."
+                    + capabilityRule;
         } else {
             String locNote = context.hasLiveLocation()
                     ? " The customer has live GPS tracking enabled (lat=" + context.latitude() + ", lon="
@@ -74,8 +74,8 @@ public class AiChatService {
                         + ", items=" + request.cart().items()
                         + ". Clearly distinguish cart items from placed orders.";
             }
-            systemPrompt = "You are SwipeBite Customer Assistant. Use only the provided MCP tools to help the customer track orders, check payment status, view their profile, and discover restaurants, dishes, menus, places, or table booking options (including IndiaRestros MCP tools for India-wide restaurant/dish discovery). Never invent order statuses, payment details, or restaurant data. Format replies cleanly with short sections and bullet points, without raw markdown symbols like ### or **."
-                    + locNote + cartNote + scopeRule;
+            systemPrompt = "You are SwipeBite Customer Assistant. Use the provided MCP tools to help the customer with their cart, orders, payments, favorites, profile, and restaurant/dish discovery (including IndiaRestros MCP tools). Never invent order statuses, payment details, or restaurant data. Format replies cleanly with Markdown."
+                    + locNote + cartNote + capabilityRule;
         }
 
         List<Map<String, Object>> messages = new ArrayList<>();
